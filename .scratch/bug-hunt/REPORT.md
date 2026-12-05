@@ -17,6 +17,7 @@ Hasil: 8 bug diperbaiki, 2 diputuskan `wontfix` dengan alasan di bawah.
 | E3 | `src/platform/invitations.rs:90`, `:121` | Sedang | Selesai |
 | E4 | `src/platform/deployments.rs:650` | Sedang | Selesai |
 | E5 | `src/platform/environment_variables.rs:86` | Rendah | Selesai |
+| F1 | `resources/js/components/ui.tsx` (`Modal`), `resources/js/pages/Projects/Index.tsx:154` + 9 lokasi lain | Tinggi | Selesai |
 | E1 | `src/platform/organizations.rs:126` | Tinggi | Wontfix |
 | E6 | routing Caddy (belum pasti) | Rendah / tidak pasti | Wontfix |
 
@@ -112,6 +113,24 @@ batas.
 Perubahan: `value.chars().count()`.
 
 File: `src/platform/environment_variables.rs`.
+
+### F1 — Form di dalam Modal tidak bisa disubmit
+
+`Modal` dari Kumo me-render isinya lewat portal ke `document.body`. Semua form
+modal menulis `<Form>` **di luar** `<Modal>`, sehingga elemen `<form>` tidak
+berisi input maupun tombol submit. Klik "Buat Project" tidak mengirim apa pun:
+tidak ada request, tidak ada error, modal tetap terbuka.
+
+Perubahan: komponen `FormModal` menaruh `<Form>` di dalam `<Modal>`, dengan
+tombol Batal/Simpan di dalam form. Dipakai di 10 lokasi: pembuatan Project,
+Service, Environment Variable, pemulihan Backup, hapus Project/Service/Database/
+Bucket, hapus Organization, dan seluruh `ConfirmModal` yang memakai `action`.
+
+File: `resources/js/components/ui.tsx`, `resources/js/pages/Projects/Index.tsx`,
+`resources/js/pages/Projects/Show.tsx`, `resources/js/pages/Services/Show.tsx`,
+`resources/js/pages/Backups/Index.tsx`,
+`resources/js/pages/EnvironmentVariables/Index.tsx`,
+`resources/js/pages/Settings/Index.tsx`.
 
 ## Bug tidak diperbaiki
 

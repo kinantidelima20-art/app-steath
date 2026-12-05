@@ -1,5 +1,5 @@
 import { Banner, Button } from '@cloudflare/kumo';
-import { Form, Head, Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 
 import ConsoleShell, {
@@ -7,7 +7,7 @@ import ConsoleShell, {
     type ConsoleOrganization,
     type ConsoleUser,
 } from '../../components/console-shell';
-import { ConfirmModal, Empty, Field, Modal, inputClass } from '../../components/ui';
+import { ConfirmModal, Empty, Field, FormModal, Modal, inputClass } from '../../components/ui';
 import { Plus } from '@phosphor-icons/react';
 
 interface ServiceSummary {
@@ -166,125 +166,90 @@ export default function EnvironmentVariablesIndex({
             </ConsoleShell>
 
             {createOpen && (
-                <Form
+                <FormModal
+                    onClose={() => setCreateOpen(false)}
+                    title="Environment Variable baru"
                     action={`/dashboard/services/${service.id}/environment-variables`}
-                    method="post"
                     onSuccess={() => setCreateOpen(false)}
+                    submitLabel="Simpan"
+                    submittingLabel="Menyimpan…"
                 >
-                    {({ errors, processing }) => (
-                        <Modal
-                            open
-                            onClose={() => setCreateOpen(false)}
-                            title="Environment Variable baru"
-                            footer={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        type="button"
-                                        onClick={() => setCreateOpen(false)}
-                                        disabled={processing}
-                                    >
-                                        Batal
-                                    </Button>
-                                    <Button variant="primary" type="submit" disabled={processing}>
-                                        {processing ? 'Menyimpan…' : 'Simpan'}
-                                    </Button>
-                                </>
-                            }
-                        >
-                            <div className="space-y-4">
-                                <Field label="Key" error={errors.key}>
-                                    {({ id, describedBy, invalid }) => (
-                                        <input
-                                            id={id}
-                                            aria-describedby={describedBy}
-                                            aria-invalid={invalid}
-                                            name="key"
-                                            required
-                                            maxLength={128}
-                                            placeholder="API_TOKEN"
-                                            autoFocus
-                                            className={inputClass}
-                                        />
-                                    )}
-                                </Field>
-                                <Field label="Value" error={errors.value}>
-                                    {({ id, describedBy, invalid }) => (
-                                        <textarea
-                                            id={id}
-                                            aria-describedby={describedBy}
-                                            aria-invalid={invalid}
-                                            name="value"
-                                            required
-                                            rows={3}
-                                            className={`${inputClass} h-auto py-2`}
-                                        />
-                                    )}
-                                </Field>
-                            </div>
-                        </Modal>
+                    {({ errors }) => (
+                        <div className="space-y-4">
+                            <Field label="Key" error={errors.key}>
+                                {({ id, describedBy, invalid }) => (
+                                    <input
+                                        id={id}
+                                        aria-describedby={describedBy}
+                                        aria-invalid={invalid}
+                                        name="key"
+                                        required
+                                        maxLength={128}
+                                        placeholder="API_TOKEN"
+                                        autoFocus
+                                        className={inputClass}
+                                    />
+                                )}
+                            </Field>
+                            <Field label="Value" error={errors.value}>
+                                {({ id, describedBy, invalid }) => (
+                                    <textarea
+                                        id={id}
+                                        aria-describedby={describedBy}
+                                        aria-invalid={invalid}
+                                        name="value"
+                                        required
+                                        rows={3}
+                                        className={`${inputClass} h-auto py-2`}
+                                    />
+                                )}
+                            </Field>
+                        </div>
                     )}
-                </Form>
+                </FormModal>
             )}
 
             {editing && (
-                <Form
+                <FormModal
+                    onClose={() => setEditing(null)}
+                    title={`Ubah ${editing.key}`}
                     action={`/dashboard/services/${service.id}/environment-variables/${editing.id}`}
                     method="patch"
                     onSuccess={() => setEditing(null)}
+                    submitLabel="Simpan"
+                    submittingLabel="Menyimpan…"
                 >
-                    {({ errors, processing }) => (
-                        <Modal
-                            open
-                            onClose={() => setEditing(null)}
-                            title={`Ubah ${editing.key}`}
-                            footer={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        type="button"
-                                        onClick={() => setEditing(null)}
-                                        disabled={processing}
-                                    >
-                                        Batal
-                                    </Button>
-                                    <Button variant="primary" type="submit" disabled={processing}>
-                                        {processing ? 'Menyimpan…' : 'Simpan'}
-                                    </Button>
-                                </>
-                            }
-                        >
-                            <div className="space-y-4">
-                                <Field label="Key" error={errors.key}>
-                                    {({ id, describedBy, invalid }) => (
-                                        <input
-                                            id={id}
-                                            aria-describedby={describedBy}
-                                            aria-invalid={invalid}
-                                            name="key"
-                                            defaultValue={editing.key}
-                                            maxLength={128}
-                                            className={inputClass}
-                                        />
-                                    )}
-                                </Field>
-                                <Field label="Value baru" error={errors.value}>
-                                    {({ id, describedBy, invalid }) => (
-                                        <textarea
-                                            id={id}
-                                            aria-describedby={describedBy}
-                                            aria-invalid={invalid}
-                                            name="value"
-                                            rows={3}
-                                            placeholder="Biarkan kosong untuk mempertahankan nilai lama"
-                                            className={`${inputClass} h-auto py-2`}
-                                        />
-                                    )}
-                                </Field>
-                            </div>
-                        </Modal>
+                    {({ errors }) => (
+                        <div className="space-y-4">
+                            <Field label="Key" error={errors.key}>
+                                {({ id, describedBy, invalid }) => (
+                                    <input
+                                        id={id}
+                                        aria-describedby={describedBy}
+                                        aria-invalid={invalid}
+                                        name="key"
+                                        defaultValue={editing.key}
+                                        maxLength={128}
+                                        className={inputClass}
+                                    />
+                                )}
+                            </Field>
+                            <Field label="Value baru" error={errors.value}>
+                                {({ id, describedBy, invalid }) => (
+                                    <textarea
+                                        id={id}
+                                        aria-describedby={describedBy}
+                                        aria-invalid={invalid}
+                                        name="value"
+                                        rows={3}
+                                        placeholder="Biarkan kosong untuk mempertahankan nilai lama"
+                                        className={`${inputClass} h-auto py-2`}
+                                    />
+                                )}
+                            </Field>
+                        </div>
                     )}
-                </Form>
+                </FormModal>
             )}
 
             {revealed && (

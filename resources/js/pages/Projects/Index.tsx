@@ -1,5 +1,5 @@
 import { Button } from '@cloudflare/kumo';
-import { Form, Head, Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { Plus } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 
@@ -8,7 +8,7 @@ import ConsoleShell, {
     type ConsoleOrganization,
     type ConsoleUser,
 } from '../../components/console-shell';
-import { Empty, Modal, inputClass } from '../../components/ui';
+import { Empty, FormModal, inputClass } from '../../components/ui';
 
 /** Search fields sit inline, so they take a fixed width instead of `w-full`. */
 const searchClass = inputClass.replace('w-full', 'w-[240px]');
@@ -151,85 +151,62 @@ export default function ProjectsIndex({ user, organization, member, projects, ca
             </ConsoleShell>
 
             {open && (
-                <Form action="/dashboard/projects" method="post" onSuccess={() => setOpen(false)}>
-                    {({ errors, processing }) => (
-                        <Modal
-                            open
-                            onClose={() => setOpen(false)}
-                            title="Project baru"
-                            size="base"
-                            footer={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        type="button"
-                                        onClick={() => setOpen(false)}
-                                        disabled={processing}
-                                    >
-                                        Batal
-                                    </Button>
-                                    <Button variant="primary" type="submit" disabled={processing}>
-                                        {processing ? 'Membuat…' : 'Buat Project'}
-                                    </Button>
-                                </>
-                            }
-                        >
-                            <div className="space-y-4">
-                                <p className="text-[12.5px] text-kumo-subtle">
-                                    Setiap Project punya environment terisolasi untuk Service dan satu Database.
-                                </p>
+                <FormModal
+                    onClose={() => setOpen(false)}
+                    title="Project baru"
+                    action="/dashboard/projects"
+                    onSuccess={() => setOpen(false)}
+                    submitLabel="Buat Project"
+                    submittingLabel="Membuat…"
+                >
+                    {({ errors }) => (
+                        <div className="space-y-4">
+                            <p className="text-[12.5px] text-kumo-subtle">
+                                Setiap Project punya environment terisolasi untuk Service dan satu Database.
+                            </p>
 
-                                <label className="block">
-                                    <span className="mb-1.5 block text-[12.5px] font-medium text-kumo-default">
-                                        Nama Project
+                            <label className="block">
+                                <span className="mb-1.5 block text-[12.5px] font-medium text-kumo-default">
+                                    Nama Project
+                                </span>
+                                <input
+                                    name="name"
+                                    required
+                                    maxLength={80}
+                                    placeholder="mis. API Toko"
+                                    autoFocus
+                                    aria-invalid={errors.name ? true : undefined}
+                                    aria-describedby={errors.name ? 'project-name-error' : undefined}
+                                    className={`${inputClass} w-full`}
+                                />
+                                {errors.name && (
+                                    <span id="project-name-error" className="mt-1 block text-[12px] text-kumo-danger">
+                                        {errors.name}
                                     </span>
-                                    <input
-                                        name="name"
-                                        required
-                                        maxLength={80}
-                                        placeholder="mis. API Toko"
-                                        autoFocus
-                                        aria-invalid={errors.name ? true : undefined}
-                                        aria-describedby={errors.name ? 'project-name-error' : undefined}
-                                        className={`${inputClass} w-full`}
-                                    />
-                                    {errors.name && (
-                                        <span
-                                            id="project-name-error"
-                                            className="mt-1 block text-[12px] text-kumo-danger"
-                                        >
-                                            {errors.name}
-                                        </span>
-                                    )}
-                                </label>
+                                )}
+                            </label>
 
-                                <label className="block">
-                                    <span className="mb-1.5 block text-[12.5px] font-medium text-kumo-default">
-                                        Slug
+                            <label className="block">
+                                <span className="mb-1.5 block text-[12.5px] font-medium text-kumo-default">Slug</span>
+                                <input
+                                    name="slug"
+                                    maxLength={40}
+                                    placeholder="api-toko"
+                                    aria-describedby="project-slug-hint project-slug-error"
+                                    className={`${inputClass} w-full font-mono`}
+                                />
+                                <span id="project-slug-hint" className="mt-1 block text-[11.5px] text-kumo-subtle">
+                                    Kosongkan untuk dibuat dari nama. Dipakai di hostname Service.
+                                </span>
+                                {errors.slug && (
+                                    <span id="project-slug-error" className="mt-1 block text-[12px] text-kumo-danger">
+                                        {errors.slug}
                                     </span>
-                                    <input
-                                        name="slug"
-                                        maxLength={40}
-                                        placeholder="api-toko"
-                                        aria-describedby="project-slug-hint project-slug-error"
-                                        className={`${inputClass} w-full font-mono`}
-                                    />
-                                    <span id="project-slug-hint" className="mt-1 block text-[11.5px] text-kumo-subtle">
-                                        Kosongkan untuk dibuat dari nama. Dipakai di hostname Service.
-                                    </span>
-                                    {errors.slug && (
-                                        <span
-                                            id="project-slug-error"
-                                            className="mt-1 block text-[12px] text-kumo-danger"
-                                        >
-                                            {errors.slug}
-                                        </span>
-                                    )}
-                                </label>
-                            </div>
-                        </Modal>
+                                )}
+                            </label>
+                        </div>
                     )}
-                </Form>
+                </FormModal>
             )}
         </>
     );

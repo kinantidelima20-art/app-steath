@@ -7,7 +7,7 @@ import ConsoleShell, {
     type ConsoleOrganization,
     type ConsoleUser,
 } from '../../components/console-shell';
-import { ConfirmModal, Dot, Field, Modal, inputClass, statusLabel } from '../../components/ui';
+import { ConfirmModal, Dot, Field, FormModal, inputClass, statusLabel } from '../../components/ui';
 import { useToast } from '../../components/toast';
 import { Plus } from '@phosphor-icons/react';
 
@@ -599,275 +599,203 @@ export default function ProjectShow({
             </ConsoleShell>
 
             {bucketDelete && (
-                <Form
+                <FormModal
+                    onClose={() => setBucketDelete(null)}
+                    title="Hapus Bucket"
                     action={`/dashboard/projects/${project.id}/storage/${bucketDelete.id}`}
                     method="delete"
                     onSuccess={() => setBucketDelete(null)}
+                    submitLabel="Hapus Bucket"
+                    tone="destructive"
                 >
-                    {({ errors, processing }) => (
-                        <Modal
-                            open
-                            onClose={() => setBucketDelete(null)}
-                            title="Hapus Bucket"
-                            footer={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        size="sm"
-                                        type="button"
-                                        onClick={() => setBucketDelete(null)}
-                                    >
-                                        Batal
-                                    </Button>
-                                    <Button variant="destructive" type="submit" disabled={processing}>
-                                        Hapus Bucket
-                                    </Button>
-                                </>
-                            }
-                        >
-                            <div className="space-y-3">
-                                <p className="text-[12.5px] text-kumo-subtle">
-                                    Semua objek di Bucket ikut terhapus. Ketik{' '}
-                                    <span className="font-mono text-kumo-default">{bucketDelete.name}</span> untuk
-                                    konfirmasi.
+                    {({ errors }) => (
+                        <div className="space-y-3">
+                            <p className="text-[12.5px] text-kumo-subtle">
+                                Semua objek di Bucket ikut terhapus. Ketik{' '}
+                                <span className="font-mono text-kumo-default">{bucketDelete.name}</span> untuk
+                                konfirmasi.
+                            </p>
+                            <input
+                                name="confirmation"
+                                required
+                                placeholder={bucketDelete.name}
+                                autoFocus
+                                aria-invalid={errors.confirmation ? true : undefined}
+                                aria-describedby={errors.confirmation ? 'bucket-confirmation-error' : undefined}
+                                className={inputClass}
+                            />
+                            {errors.confirmation && (
+                                <p id="bucket-confirmation-error" className="text-[12px] text-kumo-danger">
+                                    {errors.confirmation}
                                 </p>
-                                <input
-                                    name="confirmation"
-                                    required
-                                    placeholder={bucketDelete.name}
-                                    autoFocus
-                                    aria-invalid={errors.confirmation ? true : undefined}
-                                    aria-describedby={errors.confirmation ? 'bucket-confirmation-error' : undefined}
-                                    className={inputClass}
-                                />
-                                {errors.confirmation && (
-                                    <p id="bucket-confirmation-error" className="text-[12px] text-kumo-danger">
-                                        {errors.confirmation}
-                                    </p>
-                                )}
-                            </div>
-                        </Modal>
+                            )}
+                        </div>
                     )}
-                </Form>
+                </FormModal>
             )}
 
             {databaseDeleteOpen && database.database && (
-                <Form
+                <FormModal
+                    onClose={() => setDatabaseDeleteOpen(false)}
+                    title="Hapus Database"
                     action={`/dashboard/projects/${project.id}/database`}
                     method="delete"
                     onSuccess={() => setDatabaseDeleteOpen(false)}
+                    submitLabel="Hapus Database"
+                    tone="destructive"
                 >
-                    {({ errors, processing }) => (
-                        <Modal
-                            open
-                            onClose={() => setDatabaseDeleteOpen(false)}
-                            title="Hapus Database"
-                            footer={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        size="sm"
-                                        type="button"
-                                        onClick={() => setDatabaseDeleteOpen(false)}
-                                    >
-                                        Batal
-                                    </Button>
-                                    <Button variant="destructive" type="submit" disabled={processing}>
-                                        Hapus Database
-                                    </Button>
-                                </>
-                            }
-                        >
-                            <div className="space-y-3">
-                                <p className="text-[12.5px] text-kumo-subtle">
-                                    Menghapus Database ikut menghapus seluruh datanya. Ketik{' '}
-                                    <span className="font-mono text-kumo-default">{project.name}</span> untuk
-                                    konfirmasi.
-                                </p>
-                                <input
-                                    name="confirmation"
-                                    required
-                                    placeholder={project.name}
-                                    autoFocus
-                                    className={inputClass}
-                                />
-                                {errors.confirmation && (
-                                    <p className="text-[12px] text-kumo-danger">{errors.confirmation}</p>
-                                )}
-                            </div>
-                        </Modal>
+                    {({ errors }) => (
+                        <div className="space-y-3">
+                            <p className="text-[12.5px] text-kumo-subtle">
+                                Menghapus Database ikut menghapus seluruh datanya. Ketik{' '}
+                                <span className="font-mono text-kumo-default">{project.name}</span> untuk konfirmasi.
+                            </p>
+                            <input
+                                name="confirmation"
+                                required
+                                placeholder={project.name}
+                                autoFocus
+                                className={inputClass}
+                            />
+                            {errors.confirmation && (
+                                <p className="text-[12px] text-kumo-danger">{errors.confirmation}</p>
+                            )}
+                        </div>
                     )}
-                </Form>
+                </FormModal>
             )}
 
             {serviceModal && (
-                <Form
+                <FormModal
+                    onClose={() => setServiceModal(false)}
+                    title="Service baru"
                     action={`/dashboard/projects/${project.id}/services`}
-                    method="post"
                     onSuccess={() => setServiceModal(false)}
+                    submitLabel="Buat Service"
+                    submittingLabel="Membuat…"
                 >
-                    {({ errors, processing }) => (
-                        <Modal
-                            open
-                            onClose={() => setServiceModal(false)}
-                            title="Service baru"
-                            footer={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        type="button"
-                                        onClick={() => setServiceModal(false)}
-                                        disabled={processing}
-                                    >
-                                        Batal
-                                    </Button>
-                                    <Button variant="primary" type="submit" disabled={processing}>
-                                        {processing ? 'Membuat…' : 'Buat Service'}
-                                    </Button>
-                                </>
-                            }
-                        >
-                            <div className="space-y-4">
-                                <p className="text-[12.5px] text-kumo-subtle">
-                                    Service dibangun dari branch repository. Deploy pertama dijalankan dari halaman
-                                    Service.
-                                </p>
-                                <Field label="Nama Service" error={errors.name}>
+                    {({ errors }) => (
+                        <div className="space-y-4">
+                            <p className="text-[12.5px] text-kumo-subtle">
+                                Service dibangun dari branch repository. Deploy pertama dijalankan dari halaman Service.
+                            </p>
+                            <Field label="Nama Service" error={errors.name}>
+                                {({ id, describedBy, invalid }) => (
+                                    <input
+                                        id={id}
+                                        aria-describedby={describedBy}
+                                        aria-invalid={invalid}
+                                        name="name"
+                                        required
+                                        maxLength={80}
+                                        placeholder="api"
+                                        autoFocus
+                                        className={inputClass}
+                                    />
+                                )}
+                            </Field>
+                            <Field label="URL repository" error={errors.repo_url}>
+                                {({ id, describedBy, invalid }) => (
+                                    <input
+                                        id={id}
+                                        aria-describedby={describedBy}
+                                        aria-invalid={invalid}
+                                        name="repo_url"
+                                        required
+                                        placeholder="https://github.com/owner/repo"
+                                        className={inputClass}
+                                    />
+                                )}
+                            </Field>
+                            <div className="grid grid-cols-2 gap-3">
+                                <Field label="Branch" error={errors.branch}>
                                     {({ id, describedBy, invalid }) => (
                                         <input
                                             id={id}
                                             aria-describedby={describedBy}
                                             aria-invalid={invalid}
-                                            name="name"
-                                            required
-                                            maxLength={80}
-                                            placeholder="api"
-                                            autoFocus
+                                            name="branch"
+                                            placeholder="main"
                                             className={inputClass}
                                         />
                                     )}
                                 </Field>
-                                <Field label="URL repository" error={errors.repo_url}>
+                                <Field label="Port container" error={errors.container_port}>
                                     {({ id, describedBy, invalid }) => (
                                         <input
                                             id={id}
                                             aria-describedby={describedBy}
                                             aria-invalid={invalid}
-                                            name="repo_url"
-                                            required
-                                            placeholder="https://github.com/owner/repo"
+                                            name="container_port"
+                                            type="number"
+                                            min={1}
+                                            max={65535}
+                                            placeholder="3000"
                                             className={inputClass}
                                         />
                                     )}
                                 </Field>
-                                <div className="grid grid-cols-2 gap-3">
-                                    <Field label="Branch" error={errors.branch}>
-                                        {({ id, describedBy, invalid }) => (
-                                            <input
-                                                id={id}
-                                                aria-describedby={describedBy}
-                                                aria-invalid={invalid}
-                                                name="branch"
-                                                placeholder="main"
-                                                className={inputClass}
-                                            />
-                                        )}
-                                    </Field>
-                                    <Field label="Port container" error={errors.container_port}>
-                                        {({ id, describedBy, invalid }) => (
-                                            <input
-                                                id={id}
-                                                aria-describedby={describedBy}
-                                                aria-invalid={invalid}
-                                                name="container_port"
-                                                type="number"
-                                                min={1}
-                                                max={65535}
-                                                placeholder="3000"
-                                                className={inputClass}
-                                            />
-                                        )}
-                                    </Field>
-                                </div>
-                                <div className="grid grid-cols-2 gap-3">
-                                    <Field label="Path Dockerfile" error={errors.dockerfile_path}>
-                                        {({ id, describedBy, invalid }) => (
-                                            <input
-                                                id={id}
-                                                aria-describedby={describedBy}
-                                                aria-invalid={invalid}
-                                                name="dockerfile_path"
-                                                placeholder="Dockerfile"
-                                                className={inputClass}
-                                            />
-                                        )}
-                                    </Field>
-                                    <Field label="Health path" error={errors.health_path}>
-                                        {({ id, describedBy, invalid }) => (
-                                            <input
-                                                id={id}
-                                                aria-describedby={describedBy}
-                                                aria-invalid={invalid}
-                                                name="health_path"
-                                                placeholder="/health"
-                                                className={inputClass}
-                                            />
-                                        )}
-                                    </Field>
-                                </div>
                             </div>
-                        </Modal>
+                            <div className="grid grid-cols-2 gap-3">
+                                <Field label="Path Dockerfile" error={errors.dockerfile_path}>
+                                    {({ id, describedBy, invalid }) => (
+                                        <input
+                                            id={id}
+                                            aria-describedby={describedBy}
+                                            aria-invalid={invalid}
+                                            name="dockerfile_path"
+                                            placeholder="Dockerfile"
+                                            className={inputClass}
+                                        />
+                                    )}
+                                </Field>
+                                <Field label="Health path" error={errors.health_path}>
+                                    {({ id, describedBy, invalid }) => (
+                                        <input
+                                            id={id}
+                                            aria-describedby={describedBy}
+                                            aria-invalid={invalid}
+                                            name="health_path"
+                                            placeholder="/health"
+                                            className={inputClass}
+                                        />
+                                    )}
+                                </Field>
+                            </div>
+                        </div>
                     )}
-                </Form>
+                </FormModal>
             )}
 
             {deleteOpen && (
-                <Form
+                <FormModal
+                    onClose={() => setDeleteOpen(false)}
+                    title="Hapus Project"
                     action={`/dashboard/projects/${project.id}`}
                     method="delete"
                     onSuccess={() => setDeleteOpen(false)}
+                    submitLabel="Hapus Project"
+                    tone="destructive"
                 >
-                    {({ errors, processing }) => (
-                        <Modal
-                            open
-                            onClose={() => setDeleteOpen(false)}
-                            title="Hapus Project"
-                            footer={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        size="sm"
-                                        type="button"
-                                        onClick={() => setDeleteOpen(false)}
-                                    >
-                                        Batal
-                                    </Button>
-                                    <Button variant="destructive" type="submit" disabled={processing}>
-                                        Hapus Project
-                                    </Button>
-                                </>
-                            }
-                        >
-                            <div className="space-y-3">
-                                <p className="text-[12.5px] text-kumo-subtle">
-                                    Tindakan ini tidak bisa dibatalkan. Ketik{' '}
-                                    <span className="font-mono text-kumo-default">{project.name}</span> untuk
-                                    konfirmasi.
-                                </p>
-                                <input
-                                    name="confirmation"
-                                    required
-                                    placeholder={project.name}
-                                    autoFocus
-                                    className={inputClass}
-                                />
-                                {errors.confirmation && (
-                                    <p className="text-[12px] text-kumo-danger">{errors.confirmation}</p>
-                                )}
-                            </div>
-                        </Modal>
+                    {({ errors }) => (
+                        <div className="space-y-3">
+                            <p className="text-[12.5px] text-kumo-subtle">
+                                Tindakan ini tidak bisa dibatalkan. Ketik{' '}
+                                <span className="font-mono text-kumo-default">{project.name}</span> untuk konfirmasi.
+                            </p>
+                            <input
+                                name="confirmation"
+                                required
+                                placeholder={project.name}
+                                autoFocus
+                                className={inputClass}
+                            />
+                            {errors.confirmation && (
+                                <p className="text-[12px] text-kumo-danger">{errors.confirmation}</p>
+                            )}
+                        </div>
                     )}
-                </Form>
+                </FormModal>
             )}
 
             <ConfirmModal

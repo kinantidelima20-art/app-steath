@@ -7,7 +7,7 @@ import ConsoleShell, {
     type ConsoleOrganization,
     type ConsoleUser,
 } from '../../components/console-shell';
-import { ConfirmModal, Dot, Modal, inputClass, statusLabel } from '../../components/ui';
+import { ConfirmModal, Dot, FormModal, inputClass, statusLabel } from '../../components/ui';
 import LogStream from '../../components/log-stream';
 
 interface ProjectSummary {
@@ -450,55 +450,38 @@ export default function ServiceShow({
             </ConsoleShell>
 
             {deleteOpen && (
-                <Form
+                <FormModal
+                    onClose={() => setDeleteOpen(false)}
+                    title="Hapus Service"
                     action={`/dashboard/services/${service.id}`}
                     method="delete"
                     onSuccess={() => setDeleteOpen(false)}
+                    submitLabel="Hapus Service"
+                    tone="destructive"
                 >
-                    {({ errors, processing }) => (
-                        <Modal
-                            open
-                            onClose={() => setDeleteOpen(false)}
-                            title="Hapus Service"
-                            footer={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        type="button"
-                                        onClick={() => setDeleteOpen(false)}
-                                        disabled={processing}
-                                    >
-                                        Batal
-                                    </Button>
-                                    <Button variant="destructive" type="submit" disabled={processing}>
-                                        Hapus Service
-                                    </Button>
-                                </>
-                            }
-                        >
-                            <div className="space-y-3">
-                                <p className="text-[12.5px] text-kumo-subtle">
-                                    Ketik <span className="font-mono text-kumo-default">{service.name}</span> untuk
-                                    konfirmasi.
+                    {({ errors }) => (
+                        <div className="space-y-3">
+                            <p className="text-[12.5px] text-kumo-subtle">
+                                Ketik <span className="font-mono text-kumo-default">{service.name}</span> untuk
+                                konfirmasi.
+                            </p>
+                            <input
+                                name="confirmation"
+                                required
+                                placeholder={service.name}
+                                autoFocus
+                                aria-invalid={errors.confirmation ? true : undefined}
+                                aria-describedby={errors.confirmation ? 'service-confirmation-error' : undefined}
+                                className={`${inputClass} w-full ring-kumo-danger`}
+                            />
+                            {errors.confirmation && (
+                                <p id="service-confirmation-error" className="text-[12px] text-kumo-danger">
+                                    {errors.confirmation}
                                 </p>
-                                <input
-                                    name="confirmation"
-                                    required
-                                    placeholder={service.name}
-                                    autoFocus
-                                    aria-invalid={errors.confirmation ? true : undefined}
-                                    aria-describedby={errors.confirmation ? 'service-confirmation-error' : undefined}
-                                    className={`${inputClass} w-full ring-kumo-danger`}
-                                />
-                                {errors.confirmation && (
-                                    <p id="service-confirmation-error" className="text-[12px] text-kumo-danger">
-                                        {errors.confirmation}
-                                    </p>
-                                )}
-                            </div>
-                        </Modal>
+                            )}
+                        </div>
                     )}
-                </Form>
+                </FormModal>
             )}
 
             <ConfirmModal

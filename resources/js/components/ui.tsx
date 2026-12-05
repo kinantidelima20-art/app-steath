@@ -273,6 +273,55 @@ export function Modal({
 }
 
 /**
+ * A dialog whose body is an Inertia form. The `<Form>` must live *inside* the
+ * modal: Kumo portals the dialog to the document body, so a form wrapping the
+ * modal would contain neither the fields nor the submit button.
+ */
+export function FormModal({
+    onClose,
+    title,
+    description,
+    action,
+    method = 'post',
+    onSuccess,
+    submitLabel,
+    submittingLabel = 'Menyimpan…',
+    tone = 'primary',
+    children,
+}: {
+    onClose: () => void;
+    title: string;
+    description?: string;
+    action: string;
+    method?: 'post' | 'patch' | 'put' | 'delete';
+    onSuccess?: () => void;
+    submitLabel: string;
+    submittingLabel?: string;
+    tone?: 'primary' | 'destructive';
+    children: (state: { errors: Record<string, string>; processing: boolean }) => ReactNode;
+}) {
+    return (
+        <Modal open onClose={onClose} title={title} description={description}>
+            <Form action={action} method={method} onSuccess={onSuccess}>
+                {({ errors, processing }) => (
+                    <>
+                        {children({ errors, processing })}
+                        <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+                            <KumoButton variant="secondary" type="button" onClick={onClose} disabled={processing}>
+                                Batal
+                            </KumoButton>
+                            <KumoButton variant={tone} type="submit" disabled={processing}>
+                                {processing ? submittingLabel : submitLabel}
+                            </KumoButton>
+                        </div>
+                    </>
+                )}
+            </Form>
+        </Modal>
+    );
+}
+
+/**
  * Confirmation dialog for destructive or disruptive actions. Pass `action` to
  * submit an Inertia form, or `onConfirm` for a JSON request. Every destructive
  * control in the console goes through this so wording and the danger affordance
@@ -337,9 +386,19 @@ export function ConfirmModal({
 
     if (action) {
         return (
-            <Form action={action} method={method} onSuccess={onClose}>
-                {({ processing: submitting }) => dialog(submitting)}
-            </Form>
+            <FormModal
+                onClose={onClose}
+                title={title}
+                description={description}
+                action={action}
+                method={method}
+                onSuccess={onClose}
+                submitLabel={confirmLabel}
+                submittingLabel="Memproses…"
+                tone={tone === 'danger' ? 'destructive' : 'primary'}
+            >
+                {() => children}
+            </FormModal>
         );
     }
 

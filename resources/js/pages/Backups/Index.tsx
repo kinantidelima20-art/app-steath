@@ -1,5 +1,5 @@
 import { Banner, Button } from '@cloudflare/kumo';
-import { Form, Head } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { Warning } from '@phosphor-icons/react';
 import { useState } from 'react';
 
@@ -8,7 +8,7 @@ import ConsoleShell, {
     type ConsoleOrganization,
     type ConsoleUser,
 } from '../../components/console-shell';
-import { Empty, Modal, inputClass } from '../../components/ui';
+import { Empty, FormModal, inputClass } from '../../components/ui';
 
 interface BackupSummary {
     id: string;
@@ -234,56 +234,38 @@ export default function BackupsIndex({
             </ConsoleShell>
 
             {restoring && (
-                <Form
+                <FormModal
+                    onClose={() => setRestoring(null)}
+                    title="Pulihkan Backup"
                     action={`/dashboard/backups/${restoring.id}/restore`}
-                    method="post"
                     onSuccess={() => setRestoring(null)}
+                    submitLabel="Mulai pemulihan"
+                    submittingLabel="Memulihkan…"
                 >
-                    {({ errors, processing }) => (
-                        <Modal
-                            open
-                            onClose={() => setRestoring(null)}
-                            title="Pulihkan Backup"
-                            footer={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        size="sm"
-                                        type="button"
-                                        onClick={() => setRestoring(null)}
-                                    >
-                                        Batal
-                                    </Button>
-                                    <Button variant="primary" type="submit" disabled={processing}>
-                                        {processing ? 'Memulihkan…' : 'Mulai pemulihan'}
-                                    </Button>
-                                </>
-                            }
-                        >
-                            <div className="space-y-3">
-                                <p className="text-[12.5px] text-kumo-subtle">
-                                    Service yang memakai target ini akan dihentikan, data diganti, lalu dinyalakan lagi.
-                                    Ketik <span className="font-mono text-kumo-default">{restoring.targetName}</span>{' '}
-                                    untuk konfirmasi.
+                    {({ errors }) => (
+                        <div className="space-y-3">
+                            <p className="text-[12.5px] text-kumo-subtle">
+                                Service yang memakai target ini akan dihentikan, data diganti, lalu dinyalakan lagi.
+                                Ketik <span className="font-mono text-kumo-default">{restoring.targetName}</span> untuk
+                                konfirmasi.
+                            </p>
+                            <input
+                                name="confirmation"
+                                required
+                                placeholder={restoring.targetName}
+                                autoFocus
+                                aria-invalid={errors.confirmation ? true : undefined}
+                                aria-describedby={errors.confirmation ? 'restore-confirmation-error' : undefined}
+                                className={`${inputClass} w-full`}
+                            />
+                            {errors.confirmation && (
+                                <p id="restore-confirmation-error" className="text-[12px] text-kumo-danger">
+                                    {errors.confirmation}
                                 </p>
-                                <input
-                                    name="confirmation"
-                                    required
-                                    placeholder={restoring.targetName}
-                                    autoFocus
-                                    aria-invalid={errors.confirmation ? true : undefined}
-                                    aria-describedby={errors.confirmation ? 'restore-confirmation-error' : undefined}
-                                    className={`${inputClass} w-full`}
-                                />
-                                {errors.confirmation && (
-                                    <p id="restore-confirmation-error" className="text-[12px] text-kumo-danger">
-                                        {errors.confirmation}
-                                    </p>
-                                )}
-                            </div>
-                        </Modal>
+                            )}
+                        </div>
                     )}
-                </Form>
+                </FormModal>
             )}
         </>
     );

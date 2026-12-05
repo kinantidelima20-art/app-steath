@@ -7,7 +7,7 @@ import ConsoleShell, {
     type ConsoleOrganization,
     type ConsoleUser,
 } from '../../components/console-shell';
-import { Modal, inputClass } from '../../components/ui';
+import { FormModal, inputClass } from '../../components/ui';
 
 interface Counts {
     projects: number;
@@ -189,57 +189,37 @@ export default function SettingsIndex({
             </ConsoleShell>
 
             {deleteOpen && (
-                <Form
+                <FormModal
+                    onClose={() => setDeleteOpen(false)}
+                    title="Hapus Organization"
                     action="/dashboard/settings/organization/delete"
-                    method="post"
                     onSuccess={() => setDeleteOpen(false)}
+                    submitLabel="Hapus Organization"
+                    tone="destructive"
                 >
-                    {({ errors, processing }) => (
-                        <Modal
-                            open
-                            onClose={() => setDeleteOpen(false)}
-                            title="Hapus Organization"
-                            footer={
-                                <>
-                                    <Button
-                                        variant="secondary"
-                                        size="sm"
-                                        type="button"
-                                        onClick={() => setDeleteOpen(false)}
-                                    >
-                                        Batal
-                                    </Button>
-                                    <Button variant="destructive" type="submit" disabled={processing}>
-                                        Hapus Organization
-                                    </Button>
-                                </>
-                            }
-                        >
-                            <div className="space-y-3">
-                                <p className="text-[12.5px] text-kumo-subtle">
-                                    Ketik <span className="font-mono text-kumo-default">{organization.name}</span> untuk
-                                    konfirmasi.
+                    {({ errors }) => (
+                        <div className="space-y-3">
+                            <p className="text-[12.5px] text-kumo-subtle">
+                                Ketik <span className="font-mono text-kumo-default">{organization.name}</span> untuk
+                                konfirmasi.
+                            </p>
+                            <input
+                                name="confirmation"
+                                required
+                                autoFocus
+                                placeholder={organization.name}
+                                aria-invalid={errors.confirmation ? true : undefined}
+                                aria-describedby={errors.confirmation ? 'organization-confirmation-error' : undefined}
+                                className={inputClass}
+                            />
+                            {errors.confirmation && (
+                                <p id="organization-confirmation-error" className="text-[12px] text-kumo-danger">
+                                    {errors.confirmation}
                                 </p>
-                                <input
-                                    name="confirmation"
-                                    required
-                                    autoFocus
-                                    placeholder={organization.name}
-                                    aria-invalid={errors.confirmation ? true : undefined}
-                                    aria-describedby={
-                                        errors.confirmation ? 'organization-confirmation-error' : undefined
-                                    }
-                                    className={inputClass}
-                                />
-                                {errors.confirmation && (
-                                    <p id="organization-confirmation-error" className="text-[12px] text-kumo-danger">
-                                        {errors.confirmation}
-                                    </p>
-                                )}
-                            </div>
-                        </Modal>
+                            )}
+                        </div>
                     )}
-                </Form>
+                </FormModal>
             )}
         </>
     );
