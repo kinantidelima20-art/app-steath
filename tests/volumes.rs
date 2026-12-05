@@ -4,7 +4,7 @@ use laravel::model::create;
 use laravel::testing::prelude::*;
 use serde_json::json;
 
-use app::models::{Node, Project, Service, User, Volume};
+use app::models::{Member, Node, Project, Service, User, Volume};
 
 async fn owner(email: &str) -> laravel::Result<User> {
     create!(User {
@@ -184,6 +184,40 @@ async fn keeps_the_volume_when_the_agent_reports_it_in_use(app: Application) -> 
         .assert_status(409);
 
     assert!(Volume::first_where(Volume::service_id.eq(&service.id)).await?.is_some());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn two_simultaneous_volume_requests_do_not_both_pass_the_check(app: Application) -> laravel::Result<()> {
+    let owner = owner("owner@example.com").await?;
+    let service = service(&app, &owner).await?;
+    let member = Member::first_where(Member::user_id.eq(&owner.id))
+        .await?
+        .expect("the trigger creates a membership");
+
+    // Two tabs submit at once: both read "no Volume yet" before either inserts,
+    // so the loser hits the unique index instead of the existence check.
+    let first = app::platform::volumes::create_volume(&member.organization_id, &service.id, &owner.id, "/data", None);
+    let second = app::platform::volumes::create_volume(&member.organization_id, &service.id, &owner.id, "/other", None);
+    let (first, second) = tokio::join!(first, second);
+
+    let errors: Vec<String> = [first.err(), second.err()]
+        .into_iter()
+        .flatten()
+        .map(|error| error.to_string())
+        .collect();
+
+    assert_eq!(errors.len(), 1, "exactly one request must lose the race: {errors:?}");
+    assert_eq!(errors[0], "Service ini sudah punya Volume.");
+
+    assert_eq!(
+        Volume::query()
+            .filter(Volume::service_id.eq(&service.id))
+            .count()
+            .await?,
+        1
+    );
 
     Ok(())
 }

@@ -6,6 +6,8 @@ use serde::Serialize;
 
 use crate::models::{DatabaseInstance, Project};
 use crate::platform::audit;
+use crate::platform::node_agent;
+use crate::platform::nodes;
 use crate::platform::quota;
 use crate::platform::slug::{MAX_SLUG_LENGTH, slugify};
 
@@ -252,6 +254,8 @@ pub async fn delete_project(
         return Err(invalid("Teks konfirmasi tidak cocok dengan nama Project."));
     }
 
+    delete_children(project_id).await?;
+
     db::table("project")
         .filter(col("organizationId").eq(organization_id) & col("id").eq(project_id))
         .delete()
@@ -267,6 +271,124 @@ pub async fn delete_project(
     .await?;
 
     Ok(current)
+}
+
+/// Deletes everything inside a Project before the Project row itself. The page
+/// promises this, and nothing in the schema cascades, so every child row is
+/// removed here after the node has been asked to drop its container or data.
+async fn delete_children(project_id: &str) -> laravel::Result<()> {
+    #[derive(laravel::db::FromRow)]
+    struct ServiceRow {
+        id: String,
+    }
+
+    #[derive(laravel::db::FromRow)]
+    struct VolumeRow {
+        #[db(rename = "dockerVolumeName")]
+        docker_volume_name: String,
+    }
+
+    #[derive(laravel::db::FromRow)]
+    struct DomainRow {
+        #[db(rename = "serviceId")]
+        service_id: String,
+        hostname: String,
+    }
+
+    #[derive(laravel::db::FromRow)]
+    struct BucketRow {
+        #[db(rename = "objectName")]
+        object_name: String,
+    }
+
+    let services = db::query!(r#"SELECT "id" FROM "service" WHERE "projectId" = {project_id}"#)
+        .select_as::<ServiceRow>()
+        .await?;
+    let volumes = db::query!(
+        r#"SELECT v."dockerVolumeName" FROM "volume" v
+           JOIN "service" s ON s."id" = v."serviceId"
+           WHERE s."projectId" = {project_id}"#
+    )
+    .select_as::<VolumeRow>()
+    .await?;
+    let domains = db::query!(
+        r#"SELECT "serviceId", "hostname" FROM "custom_domain"
+           WHERE "serviceId" IN (SELECT "id" FROM "service" WHERE "projectId" = {project_id})"#
+    )
+    .select_as::<DomainRow>()
+    .await?;
+    let database_id = db::query!(r#"SELECT "id" FROM "database" WHERE "projectId" = {project_id}"#)
+        .scalar::<String>()
+        .await?;
+    let buckets = db::query!(r#"SELECT "objectName" FROM "storage_bucket" WHERE "projectId" = {project_id}"#)
+        .select_as::<BucketRow>()
+        .await?;
+
+    // Best effort: the rows are deleted either way, so a node that is down must
+    // not block the delete the user asked for. Stopping the Services first also
+    // frees their Volumes, which the Agent refuses to remove while mounted.
+    if let Some(node) = nodes::healthy().await? {
+        for service in &services {
+            let _ = node_agent::remove_service(&node, &service.id).await;
+        }
+        for domain in &domains {
+            let _ = node_agent::remove_hostname(&node, &domain.service_id, &domain.hostname).await;
+        }
+        for volume in &volumes {
+            let _ = node_agent::remove_volume(&node, &volume.docker_volume_name).await;
+        }
+        if let Some(database_id) = &database_id {
+            let _ = node_agent::remove_database(&node, database_id).await;
+        }
+        for bucket in &buckets {
+            let _ = node_agent::remove_storage_bucket(&node, &bucket.object_name).await;
+        }
+    }
+
+    // These hang off a Service and hold secrets or history; nothing else removes
+    // them once the Service row is gone.
+    db::query!(
+        r#"DELETE FROM "environment_variable"
+           WHERE "serviceId" IN (SELECT "id" FROM "service" WHERE "projectId" = {project_id})"#
+    )
+    .delete()
+    .await?;
+    db::query!(
+        r#"DELETE FROM "service_env_dependency"
+           WHERE "serviceId" IN (SELECT "id" FROM "service" WHERE "projectId" = {project_id})
+              OR "dependsOnServiceId" IN (SELECT "id" FROM "service" WHERE "projectId" = {project_id})"#
+    )
+    .delete()
+    .await?;
+    db::query!(
+        r#"DELETE FROM "deployment"
+           WHERE "serviceId" IN (SELECT "id" FROM "service" WHERE "projectId" = {project_id})"#
+    )
+    .delete()
+    .await?;
+    db::query!(
+        r#"DELETE FROM "custom_domain"
+           WHERE "serviceId" IN (SELECT "id" FROM "service" WHERE "projectId" = {project_id})"#
+    )
+    .delete()
+    .await?;
+    db::query!(
+        r#"DELETE FROM "volume"
+           WHERE "serviceId" IN (SELECT "id" FROM "service" WHERE "projectId" = {project_id})"#
+    )
+    .delete()
+    .await?;
+    db::query!(r#"DELETE FROM "service" WHERE "projectId" = {project_id}"#)
+        .delete()
+        .await?;
+    db::query!(r#"DELETE FROM "database" WHERE "projectId" = {project_id}"#)
+        .delete()
+        .await?;
+    db::query!(r#"DELETE FROM "storage_bucket" WHERE "projectId" = {project_id}"#)
+        .delete()
+        .await?;
+
+    Ok(())
 }
 
 #[derive(Debug, thiserror::Error, laravel::errors::Status)]

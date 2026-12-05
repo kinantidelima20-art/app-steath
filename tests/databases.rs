@@ -247,3 +247,75 @@ async fn the_database_page_lists_the_organization_databases(app: Application) ->
 
     Ok(())
 }
+
+/// Creates a Database while the Agent answers normally, then returns its row.
+async fn running_database(app: &Application, owner: &User, project_id: &str) -> laravel::Result<DatabaseInstance> {
+    let http = agent();
+
+    app.post(format!("/dashboard/projects/{project_id}/database"))
+        .acting_as(owner)
+        .form([("engine", "postgres")])
+        .await
+        .assert_status(302);
+
+    drop(http);
+
+    DatabaseInstance::first_where(DatabaseInstance::project_id.eq(project_id))
+        .await?
+        .ok_or_else(|| laravel::Error::msg("the Database exists"))
+}
+
+#[laravel::test]
+async fn reading_a_project_does_not_persist_a_status_from_an_unreachable_node(app: Application) -> laravel::Result<()> {
+    let owner = owner("owner@example.com").await?;
+    let node = node().await?;
+    let project = project(&app, &owner).await?;
+    let database = running_database(&app, &owner, &project.id).await?;
+    assert_eq!(database.status, "running");
+
+    // Three missed heartbeats make the node unhealthy, so the Database status is
+    // unknown. Reading the page must not turn that into a stored `stopped`.
+    let node_id = &node.id;
+    laravel::db::query!(r#"UPDATE "node" SET "lastSeenAt" = now() - interval '10 minutes' WHERE "id" = {node_id}"#)
+        .update()
+        .await?;
+
+    app.get(format!("/dashboard/projects/{}", project.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok();
+
+    let database = DatabaseInstance::find(database.id)
+        .await?
+        .expect("the Database still exists");
+    assert_eq!(database.status, "running");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn reading_a_project_does_not_fail_the_database_on_a_404(app: Application) -> laravel::Result<()> {
+    let owner = owner("owner@example.com").await?;
+    node().await?;
+    let project = project(&app, &owner).await?;
+    let database = running_database(&app, &owner, &project.id).await?;
+
+    // The Agent answers 404 when the shared server container cannot be inspected,
+    // which says nothing about this tenant's Database.
+    let _http = client::fake().with(
+        "/v1/databases/*",
+        client::response().status(404).json(json!({ "error": "not_found" })),
+    );
+
+    app.get(format!("/dashboard/projects/{}", project.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok();
+
+    let database = DatabaseInstance::find(database.id)
+        .await?
+        .expect("the Database still exists");
+    assert_eq!(database.status, "running");
+
+    Ok(())
+}

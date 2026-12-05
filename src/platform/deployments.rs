@@ -645,7 +645,9 @@ async fn wait_for_build(node: &crate::models::Node, build_id: &str) -> Option<no
                 }
             }
             node_agent::Reply::Refused(404) => return None,
-            node_agent::Reply::Refused(_) | node_agent::Reply::Unreachable => return None,
+            // A Build that cannot be read right now is not a finished Build: the
+            // node may be restarting or briefly unreachable, so keep polling.
+            node_agent::Reply::Refused(_) | node_agent::Reply::Unreachable => {}
         }
 
         laravel::task::sleep(2.seconds()).await;

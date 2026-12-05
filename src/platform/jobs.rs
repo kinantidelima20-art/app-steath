@@ -71,11 +71,10 @@ pub async fn complete(id: &str, outcome: &str) -> laravel::Result<()> {
     Ok(())
 }
 
-/// Re-queues a Job with backoff, or fails it once it used its attempts. The
-/// returned row lets the caller close out its own domain row on a terminal
-/// failure.
+/// Re-queues a Job with backoff, or fails it once it used its attempts. A
+/// terminal failure also closes the domain row the Job was working on.
 pub async fn fail(id: &str, error: &str) -> laravel::Result<Option<Job>> {
-    db::query!(
+    let job = db::query!(
         r#"UPDATE "job"
            SET "status" = CASE WHEN "attempts" >= {MAX_ATTEMPTS} THEN 'failed' ELSE 'queued' END,
                "lastError" = {error},
@@ -85,7 +84,26 @@ pub async fn fail(id: &str, error: &str) -> laravel::Result<Option<Job>> {
            RETURNING "id", "type", "payload", "status", "attempts""#
     )
     .update_returning_as::<Job>()
-    .await
+    .await?;
+
+    if let Some(job) = job.as_ref()
+        && job.status == "failed"
+    {
+        fail_stale(job).await?;
+    }
+
+    Ok(job)
+}
+
+/// Closes the domain row behind a Job that will not run again. A terminal
+/// failure must not leave a Deployment, Backup, or Restore showing as if it
+/// were still in progress, because no other pass moves those rows.
+pub async fn fail_stale(job: &Job) -> laravel::Result<()> {
+    crate::platform::deployments::fail_stale(job).await?;
+    crate::platform::backups::fail_stale(job).await?;
+    crate::platform::restores::fail_stale(job).await?;
+
+    Ok(())
 }
 
 /// Puts back Jobs a dead worker was holding. With one worker every `running`
@@ -103,6 +121,7 @@ pub async fn requeue_stale() -> laravel::Result<Vec<Job>> {
     for job in stale {
         if job.attempts >= MAX_ATTEMPTS {
             complete(&job.id, "failed").await?;
+            fail_stale(&job).await?;
             exhausted.push(job);
         } else {
             let id = job.id;

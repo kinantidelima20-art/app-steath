@@ -10,13 +10,13 @@ use crate::platform::{backups, deployments, jobs, restores};
 #[command("worker", long_running)]
 pub async fn worker(console: &mut Console) -> laravel::Result<()> {
     for job in jobs::requeue_stale().await? {
-        deployments::fail_stale(&job).await?;
         console.warn(format!("Job {} habis percobaannya.", job.id));
     }
 
     // A Restore is a multi-step flow with a unique active-target index; one left
     // pending by a dead process would block every later Restore of that target.
-    let stale_restores = restores::recover_stale_restores().await?;
+    // With one worker, every active Restore at boot is orphaned.
+    let stale_restores = restores::recover_orphaned_restores().await?;
     if stale_restores > 0 {
         console.warn(format!("{stale_restores} Restore yatim ditandai gagal."));
     }
@@ -56,11 +56,7 @@ pub async fn worker(console: &mut Console) -> laravel::Result<()> {
             }
             Err(error) => {
                 let message = error.to_string();
-                if let Some(failed) = jobs::fail(&job.id, &message).await?
-                    && failed.status == "failed"
-                {
-                    deployments::fail_stale(&failed).await?;
-                }
+                jobs::fail(&job.id, &message).await?;
                 console.error(format!("{} gagal: {message}", job.kind));
             }
         }

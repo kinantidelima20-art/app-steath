@@ -87,6 +87,7 @@ pub async fn list(organization_id: &str) -> laravel::Result<Vec<InvitationSummar
                   i."expiresAt", i."createdAt", u."name" AS "inviterName"
            FROM "invitation" i JOIN "user" u ON u."id" = i."inviterId"
            WHERE i."organizationId" = {organization_id} AND i."status" = 'pending'
+             AND i."expiresAt" > now()
            ORDER BY i."createdAt" DESC"#
     )
     .select_as::<InvitationSummary>()
@@ -117,6 +118,7 @@ pub async fn create_invitation(
         r#"SELECT 1 FROM "invitation"
            WHERE "organizationId" = {organization_id}
              AND lower("email") = {email} AND "status" = 'pending'
+             AND "expiresAt" > now()
            LIMIT 1"#
     )
     .scalar::<i32>()

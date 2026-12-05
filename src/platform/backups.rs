@@ -425,6 +425,25 @@ async fn mark_failed(backup_id: &str, message: &str) -> laravel::Result<()> {
     Ok(())
 }
 
+/// Closes the Backup row behind a Job that ran out of attempts or was left
+/// running by a dead worker. No other pass moves a Backup row, so without this
+/// the dashboard would show it as running until retention removes it.
+pub async fn fail_stale(job: &crate::platform::jobs::Job) -> laravel::Result<()> {
+    let Some(backup_id) = job.payload["backupId"].as_str() else {
+        return Ok(());
+    };
+    let message = "Worker berhenti sebelum Backup selesai.";
+
+    db::query!(
+        r#"UPDATE "backup" SET "status" = 'failed', "errorMessage" = {message}
+           WHERE "id" = {backup_id} AND "status" IN ('pending', 'running')"#
+    )
+    .update()
+    .await?;
+
+    Ok(())
+}
+
 /// Runs one queued Backup Job end to end and records the outcome on the Backup
 /// row. A failed Backup is visible in the dashboard and audited, because losing
 /// the recovery window silently is the dangerous case.

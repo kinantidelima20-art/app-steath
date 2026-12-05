@@ -302,3 +302,137 @@ async fn restores_only_after_the_typed_confirmation(app: Application) -> laravel
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_job_that_runs_out_of_attempts_closes_its_backup_row(app: Application) -> laravel::Result<()> {
+    let owner = owner("owner@example.com").await?;
+    node().await?;
+    let project = project(&app, &owner).await?;
+
+    // The worker already wrote `running` before the error that ended the Job.
+    let backup_id = backup(&owner, &project, "volume", "running", None, None).await?;
+
+    jobs::enqueue("backup", &json!({ "backupId": backup_id })).await?;
+    let job = jobs::claim().await?.expect("the Backup Job is claimable");
+    let job_id = &job.id;
+    db::query!(r#"UPDATE "job" SET "attempts" = 3 WHERE "id" = {job_id}"#)
+        .update()
+        .await?;
+
+    let failed = jobs::fail(&job.id, "Node Agent tidak bisa dihubungi.")
+        .await?
+        .expect("the Job exists");
+    assert_eq!(failed.status, "failed");
+
+    // A Job that stops retrying must not leave the Backup looking in progress.
+    let id = &backup_id;
+    let status = db::query!(r#"SELECT "status" FROM "backup" WHERE "id" = {id}"#)
+        .scalar::<String>()
+        .await?
+        .expect("the Backup exists");
+    assert_eq!(status, "failed");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_job_that_runs_out_of_attempts_closes_its_restore_row(app: Application) -> laravel::Result<()> {
+    let owner = owner("owner@example.com").await?;
+    node().await?;
+    let project = project(&app, &owner).await?;
+
+    let organization_id = organization_id(&owner).await?;
+    let project_id = project.id.clone();
+    let target_id = laravel::str::uuid().to_string();
+
+    #[derive(laravel::db::FromRow)]
+    struct Inserted {
+        id: String,
+    }
+
+    let restore = db::query!(
+        r#"INSERT INTO "restore" ("id", "organizationId", "projectId", "targetType",
+             "targetId", "status", "startedAt")
+           VALUES (gen_random_uuid()::text, {organization_id}, {project_id}, 'volume',
+             {target_id}, 'running', now())
+           RETURNING "id""#
+    )
+    .insert_returning_as::<Inserted>()
+    .await?
+    .ok_or_else(|| laravel::Error::msg("the Restore exists"))?;
+
+    jobs::enqueue("restore", &json!({ "restoreId": restore.id })).await?;
+    let job = jobs::claim().await?.expect("the Restore Job is claimable");
+    let job_id = &job.id;
+    db::query!(r#"UPDATE "job" SET "attempts" = 3 WHERE "id" = {job_id}"#)
+        .update()
+        .await?;
+
+    let failed = jobs::fail(&job.id, "Node Agent tidak bisa dihubungi.")
+        .await?
+        .expect("the Job exists");
+    assert_eq!(failed.status, "failed");
+
+    let id = &restore.id;
+    let status = db::query!(r#"SELECT "status" FROM "restore" WHERE "id" = {id}"#)
+        .scalar::<String>()
+        .await?
+        .expect("the Restore exists");
+    assert_eq!(status, "failed");
+
+    Ok(())
+}
+
+/// Inserts one Restore row that is already in flight.
+async fn running_restore(organization_id: &str, project_id: &str, started_ago: &str) -> laravel::Result<String> {
+    let target_id = laravel::str::uuid().to_string();
+    let started_ago = started_ago.to_owned();
+
+    #[derive(laravel::db::FromRow)]
+    struct Inserted {
+        id: String,
+    }
+
+    let inserted = db::query!(
+        r#"INSERT INTO "restore" ("id", "organizationId", "projectId", "targetType",
+             "targetId", "status", "startedAt")
+           VALUES (gen_random_uuid()::text, {organization_id}, {project_id}, 'volume',
+             {target_id}, 'running', now() - {started_ago}::interval)
+           RETURNING "id""#
+    )
+    .insert_returning_as::<Inserted>()
+    .await?
+    .ok_or_else(|| laravel::Error::msg("the Restore exists"))?;
+
+    Ok(inserted.id)
+}
+
+#[laravel::test]
+async fn the_hourly_pass_only_fails_restores_that_stopped_making_progress(app: Application) -> laravel::Result<()> {
+    let owner = owner("owner@example.com").await?;
+    node().await?;
+    let project = project(&app, &owner).await?;
+    let organization_id = organization_id(&owner).await?;
+
+    // A Restore started five minutes ago is still doing its work: the scheduler
+    // runs hourly next to the live worker, so it must leave it alone.
+    let live = running_restore(&organization_id, &project.id, "5 minutes").await?;
+    // One that has been active for hours belongs to a worker that died.
+    let orphaned = running_restore(&organization_id, &project.id, "3 hours").await?;
+
+    restores::recover_stale_restores().await?;
+
+    let live_status = db::query!(r#"SELECT "status" FROM "restore" WHERE "id" = {live}"#)
+        .scalar::<String>()
+        .await?
+        .expect("the Restore exists");
+    assert_eq!(live_status, "running");
+
+    let orphaned_status = db::query!(r#"SELECT "status" FROM "restore" WHERE "id" = {orphaned}"#)
+        .scalar::<String>()
+        .await?
+        .expect("the Restore exists");
+    assert_eq!(orphaned_status, "failed");
+
+    Ok(())
+}

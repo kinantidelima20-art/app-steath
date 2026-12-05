@@ -83,7 +83,7 @@ pub fn normalize_key(value: &str) -> laravel::Result<String> {
 }
 
 pub fn normalize_value(value: &str) -> laravel::Result<String> {
-    if value.len() > MAX_VALUE_LENGTH {
+    if value.chars().count() > MAX_VALUE_LENGTH {
         return Err(invalid(format!(
             "Nilai Environment Variable maksimal {MAX_VALUE_LENGTH} karakter."
         )));

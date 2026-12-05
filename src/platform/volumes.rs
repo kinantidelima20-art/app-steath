@@ -182,14 +182,20 @@ pub async fn create_volume(
         return Err(VolumeExists.into());
     }
 
+    // A second request may pass the check above before the first insert lands,
+    // so let the unique indexes settle it and answer with the same conflict.
     let volume = db::query!(
         r#"INSERT INTO "volume" ("id", "serviceId", "dockerVolumeName", "mountPath", "sizeMb")
            VALUES ({id}, {service_id}, {name}, {mount_path}, {size_mb})
+           ON CONFLICT DO NOTHING
            RETURNING *"#
     )
     .insert_returning_as::<Volume>()
-    .await?
-    .ok_or_else(|| laravel::Error::msg("Volume tidak tersimpan."))?;
+    .await?;
+
+    let Some(volume) = volume else {
+        return Err(VolumeExists.into());
+    };
 
     revisions::bump_revision(service_id).await?;
 

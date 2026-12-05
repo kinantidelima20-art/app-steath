@@ -180,3 +180,143 @@ async fn projects_are_isolated_between_organizations(app: Application) -> larave
 
     Ok(())
 }
+
+fn agent() -> laravel::http::client::HttpFake {
+    use serde_json::json;
+
+    laravel::http::client::fake().with("*", |request: &laravel::http::client::Request| {
+        let method = request.method().as_str();
+        let url = request.url();
+
+        if method == "DELETE" && url.contains("/v1/services/") {
+            json!({ "serviceId": "ignored", "removed": true })
+        } else if method == "DELETE" && url.contains("/v1/databases/") {
+            json!({ "databaseId": "ignored", "removed": true })
+        } else if method == "DELETE" && url.contains("/v1/storage/buckets/") {
+            json!({ "bucketId": "ignored", "removed": true })
+        } else if method == "DELETE" && url.contains("/v1/volumes/") {
+            json!({ "name": "ignored", "removed": true })
+        } else if url.contains("/v1/databases/") {
+            json!({
+                "databaseId": "ignored",
+                "status": "running",
+                "storageLimitMb": 1024,
+                "usageMb": 0,
+                "healthy": true
+            })
+        } else if url.contains("/v1/storage/buckets") {
+            json!({
+                "status": "ready",
+                "healthy": true,
+                "public": false,
+                "usageMb": 0,
+                "quotaMb": 1024
+            })
+        } else {
+            json!({})
+        }
+    })
+}
+
+#[laravel::test]
+async fn deleting_a_project_takes_its_services_database_bucket_and_volume(app: Application) -> laravel::Result<()> {
+    use app::models::{DatabaseInstance, Node, Service, StorageBucket, Volume};
+    use serde_json::json;
+
+    let owner = user("owner@example.com").await?;
+    create!(Node {
+        id: laravel::str::uuid().to_string(),
+        name: "node-1",
+        base_url: "http://agent:8081".to_owned(),
+        token_hash: "hash".to_owned(),
+        status: "healthy".to_owned(),
+        last_seen_at: Some(laravel::time::Timestamp::now()),
+        capacity: json!({}),
+    })
+    .await?;
+
+    let http = agent();
+
+    app.post("/dashboard/projects")
+        .acting_as(&owner)
+        .form([("name", "Alpha")])
+        .await
+        .assert_status(302);
+
+    let project = Project::first_where(Project::name.eq("Alpha"))
+        .await?
+        .expect("the Project exists");
+    let project_id = project.id.clone();
+
+    app.post(format!("/dashboard/projects/{project_id}/services"))
+        .acting_as(&owner)
+        .form([("name", "api"), ("repo_url", "https://github.com/acme/api")])
+        .await
+        .assert_status(302);
+
+    let service = Service::first_where(Service::project_id.eq(&project_id))
+        .await?
+        .expect("the Service exists");
+
+    app.post(format!("/dashboard/services/{}/volume", service.id))
+        .acting_as(&owner)
+        .form([("mount_path", "/data")])
+        .await
+        .assert_status(302);
+
+    app.post(format!("/dashboard/projects/{project_id}/database"))
+        .acting_as(&owner)
+        .form([("engine", "postgres")])
+        .await
+        .assert_status(302);
+
+    app.post(format!("/dashboard/projects/{project_id}/storage"))
+        .acting_as(&owner)
+        .form([("name", "assets")])
+        .await
+        .assert_status(302);
+
+    app.delete(format!("/dashboard/projects/{project_id}"))
+        .acting_as(&owner)
+        .form([("confirmation", "Alpha")])
+        .await
+        .assert_status(302);
+
+    // The page promises that deleting a Project deletes everything inside it,
+    // and nothing in the schema cascades, so every child has to go explicitly.
+    assert!(Project::find(project_id.clone()).await?.is_none());
+    assert!(
+        Service::first_where(Service::project_id.eq(&project_id))
+            .await?
+            .is_none()
+    );
+    assert!(
+        DatabaseInstance::first_where(DatabaseInstance::project_id.eq(&project_id))
+            .await?
+            .is_none()
+    );
+    assert!(
+        StorageBucket::first_where(StorageBucket::project_id.eq(&project_id))
+            .await?
+            .is_none()
+    );
+    assert!(Volume::first_where(Volume::service_id.eq(&service.id)).await?.is_none());
+
+    // Containers, routes, the database, the bucket, and the volume are gone too.
+    http.assert_sent(|request| request.method().as_str() == "DELETE" && request.url().contains("/v1/services/"))
+        .assert_sent(|request| request.method().as_str() == "DELETE" && request.url().contains("/v1/databases/"))
+        .assert_sent(|request| request.method().as_str() == "DELETE" && request.url().contains("/v1/storage/buckets/"))
+        .assert_sent(|request| request.method().as_str() == "DELETE" && request.url().contains("/v1/volumes/"));
+
+    // A Volume still mounted by a running Service cannot be removed, so the
+    // Service container has to go first.
+    let sent = http.sent();
+    let position = |needle: &str| {
+        sent.iter()
+            .position(|request| request.method().as_str() == "DELETE" && request.url().contains(needle))
+            .expect("the request was sent")
+    };
+    assert!(position("/v1/services/") < position("/v1/volumes/"));
+
+    Ok(())
+}

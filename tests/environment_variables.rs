@@ -167,3 +167,31 @@ async fn rejects_reserved_and_duplicate_keys_and_updates_values(app: Application
 
     Ok(())
 }
+
+#[laravel::test]
+async fn accepts_a_value_within_the_character_limit_even_when_it_is_multi_byte(
+    app: Application,
+) -> laravel::Result<()> {
+    let owner = owner("owner@example.com").await?;
+    let (_, service_id) = service_for(&app, &owner).await?;
+    let path = format!("/dashboard/services/{service_id}/environment-variables");
+
+    // 3_000 emoji are 12_000 bytes but only 3_000 characters, so the character
+    // limit of 8_192 must accept them.
+    let value = "🔥".repeat(3_000);
+
+    app.post(path.clone())
+        .acting_as(&owner)
+        .from(&path)
+        .form([("key", "MULTIBYTE"), ("value", value.as_str())])
+        .await
+        .assert_redirect_back();
+
+    let variable = EnvironmentVariable::first_where(EnvironmentVariable::key.eq("MULTIBYTE"))
+        .await?
+        .expect("the variable exists");
+
+    assert_eq!(app::platform::secrets::decrypt(&variable.value_ciphertext)?, value);
+
+    Ok(())
+}

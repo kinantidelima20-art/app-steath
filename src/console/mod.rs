@@ -50,8 +50,9 @@ fn schedule(schedule: &mut Schedule) {
         .name("backup:prune")
         .without_overlapping();
 
-    // Anything a dead worker left in flight is orphaned; fail it so the unique
-    // active-target index does not block later Restores forever.
+    // Fail Restores that stopped making progress so the unique active-target
+    // index does not block later Restores forever. A Restore the live worker is
+    // still running is younger than the stale window and survives this pass.
     schedule
         .call(|| async {
             match restores::recover_stale_restores().await {

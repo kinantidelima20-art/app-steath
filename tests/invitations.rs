@@ -169,3 +169,47 @@ async fn cancels_a_pending_invitation(app: Application) -> laravel::Result<()> {
 
     Ok(())
 }
+
+#[laravel::test]
+async fn an_expired_invitation_does_not_block_a_new_one(app: Application) -> laravel::Result<()> {
+    let owner = user("owner@example.com").await?;
+    let organization_id = organization_id(&owner).await?;
+
+    // A pending invitation whose expiry has already passed is dead, but nothing
+    // ever flips its status, so it must not be treated as still waiting.
+    let id = laravel::str::uuid().to_string();
+    let inviter_id = &owner.id;
+    db::query!(
+        r#"INSERT INTO "invitation"
+             ("id", "organizationId", "email", "role", "status", "expiresAt", "createdAt", "inviterId")
+           VALUES ({id}, {organization_id}, 'stale@example.com', 'member', 'pending',
+                   now() - interval '1 day', now() - interval '8 days', {inviter_id})"#
+    )
+    .statement()
+    .await?;
+
+    app.post("/dashboard/members/invite")
+        .acting_as(&owner)
+        .form([("email", "stale@example.com"), ("role", "member")])
+        .await
+        .assert_status(302);
+
+    let fresh = Invitation::query()
+        .filter(Invitation::email.eq("stale@example.com") & Invitation::id.ne(&id))
+        .first()
+        .await?
+        .expect("a fresh invitation exists");
+
+    assert_eq!(fresh.status, "pending");
+
+    // The dead invitation must not be listed as if it were still waiting.
+    app.get("/dashboard/members")
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Members/Index")
+        .has_count("invitations", 1);
+
+    Ok(())
+}

@@ -257,6 +257,26 @@ async fn start_after_restore(node: &crate::models::Node, id: &str) -> Option<Str
     }
 }
 
+/// Closes the Restore row behind a Job that ran out of attempts or was left
+/// running by a dead worker, so the unique active-target index stops treating
+/// it as in flight.
+pub async fn fail_stale(job: &jobs::Job) -> laravel::Result<()> {
+    let Some(restore_id) = job.payload["restoreId"].as_str() else {
+        return Ok(());
+    };
+    let message = "Worker berhenti sebelum Restore selesai.";
+
+    db::query!(
+        r#"UPDATE "restore"
+           SET "status" = 'failed', "errorMessage" = {message}, "finishedAt" = now()
+           WHERE "id" = {restore_id} AND "status" IN ('pending', 'running')"#
+    )
+    .update()
+    .await?;
+
+    Ok(())
+}
+
 /// Runs one queued Restore Job end to end. The Services that were running are
 /// always started again, whether the data work succeeded or failed, so a failed
 /// Restore does not leave the Project down.
@@ -422,28 +442,74 @@ async fn audit_failure(row: &RestoreRow, message: &str) {
     .await;
 }
 
-/// Fails Restores a previous worker left pending or running. There is exactly
-/// one worker, so anything in flight when it starts is orphaned; leaving it
-/// would block every later Restore of that target through the active index.
+/// How long a Restore may stay active before the hourly pass treats it as
+/// orphaned. A real Restore downloads an artifact and pushes it to the node in
+/// minutes, so this is well above any healthy run.
+const STALE_RESTORE_HOURS: i32 = 2;
+
+/// Fails Restores a previous worker left pending or running. The worker calls
+/// this at boot, when every active Restore belongs to a process that no longer
+/// exists; leaving it would block every later Restore of that target.
+pub async fn recover_orphaned_restores() -> laravel::Result<usize> {
+    fail_active_restores(None).await
+}
+
+/// Fails Restores that have been active longer than any real Restore takes. The
+/// scheduler runs this next to a live worker, so a Restore that is still making
+/// progress must survive it.
 pub async fn recover_stale_restores() -> laravel::Result<usize> {
-    let pending = db::query!(r#"SELECT count(*) AS "count" FROM "restore" WHERE "status" IN ('pending', 'running')"#)
-        .scalar::<i64>()
-        .await?
-        .unwrap_or(0) as usize;
+    fail_active_restores(Some(STALE_RESTORE_HOURS)).await
+}
 
-    if pending == 0 {
-        return Ok(0);
-    }
+async fn fail_active_restores(older_than_hours: Option<i32>) -> laravel::Result<usize> {
+    let failed = match older_than_hours {
+        Some(hours) => {
+            let count = db::query!(
+                r#"SELECT count(*) AS "count" FROM "restore"
+                   WHERE "status" IN ('pending', 'running')
+                     AND COALESCE("startedAt", "createdAt") < now() - make_interval(hours => {hours})"#
+            )
+            .scalar::<i64>()
+            .await?
+            .unwrap_or(0) as usize;
 
-    db::query!(
-        r#"UPDATE "restore"
-           SET "status" = 'failed',
-               "errorMessage" = 'Worker berhenti sebelum Restore selesai.',
-               "finishedAt" = now()
-           WHERE "status" IN ('pending', 'running')"#
-    )
-    .update()
-    .await?;
+            if count > 0 {
+                db::query!(
+                    r#"UPDATE "restore"
+                       SET "status" = 'failed',
+                           "errorMessage" = 'Worker berhenti sebelum Restore selesai.',
+                           "finishedAt" = now()
+                       WHERE "status" IN ('pending', 'running')
+                         AND COALESCE("startedAt", "createdAt") < now() - make_interval(hours => {hours})"#
+                )
+                .update()
+                .await?;
+            }
 
-    Ok(pending)
+            count
+        }
+        None => {
+            let count =
+                db::query!(r#"SELECT count(*) AS "count" FROM "restore" WHERE "status" IN ('pending', 'running')"#)
+                    .scalar::<i64>()
+                    .await?
+                    .unwrap_or(0) as usize;
+
+            if count > 0 {
+                db::query!(
+                    r#"UPDATE "restore"
+                       SET "status" = 'failed',
+                           "errorMessage" = 'Worker berhenti sebelum Restore selesai.',
+                           "finishedAt" = now()
+                       WHERE "status" IN ('pending', 'running')"#
+                )
+                .update()
+                .await?;
+            }
+
+            count
+        }
+    };
+
+    Ok(failed)
 }

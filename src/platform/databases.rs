@@ -95,6 +95,10 @@ struct Measurement {
     healthy: bool,
     usage_mb: Option<i64>,
     over_quota: bool,
+    /// True only when the Agent reported this Database directly. A status the
+    /// platform could not read is unknown, not observed, so it must not be
+    /// written back to the row.
+    observed: bool,
 }
 
 fn invalid(message: impl Into<String>) -> laravel::Error {
@@ -243,27 +247,30 @@ async fn measure(database: &DatabaseInstance) -> laravel::Result<Measurement> {
             healthy: state.healthy,
             usage_mb: Some(state.usage_mb),
             over_quota: state.over_quota,
+            observed: true,
         }),
-        node_agent::Reply::Refused(404) => Ok(Measurement {
-            status: "failed",
-            healthy: false,
-            usage_mb: Some(0),
-            over_quota: false,
-        }),
+        // The Agent answers 404 when the shared server container cannot be
+        // inspected, which says nothing about this tenant's Database.
+        node_agent::Reply::Refused(404) => Ok(fallback_measurement(&database.status)),
         node_agent::Reply::Refused(_) | node_agent::Reply::Unreachable => Ok(fallback_measurement(&database.status)),
     }
 }
 
+/// The stored status, kept as it is: without a reading from the Agent the
+/// platform does not know the real state, and guessing `stopped` would show a
+/// running Database as dead.
 fn fallback_measurement(status: &str) -> Measurement {
     Measurement {
-        status: if status == "provisioning" {
-            "provisioning"
-        } else {
-            "stopped"
+        status: match status {
+            "running" => "running",
+            "provisioning" => "provisioning",
+            "failed" => "failed",
+            _ => "stopped",
         },
         healthy: false,
         usage_mb: None,
         over_quota: false,
+        observed: false,
     }
 }
 
@@ -287,7 +294,9 @@ async fn summarize(
     include_connection_string: bool,
 ) -> laravel::Result<DatabaseSummary> {
     let measurement = measure(&database).await?;
-    persist_status(&mut database, measurement.status).await?;
+    if measurement.observed {
+        persist_status(&mut database, measurement.status).await?;
+    }
 
     let connection_string = if include_connection_string {
         Some(connection_string(

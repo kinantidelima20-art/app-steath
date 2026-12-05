@@ -370,3 +370,51 @@ async fn redeploys_the_same_commit_as_the_previous_deployment(app: Application) 
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_transient_read_error_does_not_fail_the_build(app: Application) -> laravel::Result<()> {
+    let owner = owner("owner@example.com").await?;
+    node().await?;
+    let (service, _) = service(&app, &owner).await?;
+
+    // The node is still building, but one poll fails to read the state. That is
+    // not a finished Build, so the worker must keep polling instead of failing
+    // the Deployment on a single transient error.
+    let _http = client::fake()
+        .with(
+            "/v1/builds/*",
+            client::sequence().push(503).when_empty(json!({
+                "buildId": "ignored",
+                "status": "succeeded",
+                "imageRef": "stealth/service:1",
+                "commitSha": "0123456789abcdef"
+            })),
+        )
+        .with("*", |request: &client::Request| {
+            if request.url().ends_with("/v1/deployments") {
+                json!({ "deploymentId": "ignored", "status": "running" })
+            } else if request.url().ends_with("/v1/builds") {
+                json!({ "buildId": "ignored", "status": "running" })
+            } else {
+                json!({})
+            }
+        });
+
+    app.post(format!("/dashboard/services/{}/deployments", service.id))
+        .acting_as(&owner)
+        .await
+        .assert_status(302);
+
+    let job = jobs::claim().await?.expect("the Build Job is claimable");
+    let (status, message) = deployments::run_build_job(&job).await?;
+
+    assert_eq!(status, "running", "unexpected failure: {message}");
+
+    let deployment = app::models::Deployment::first_where(app::models::Deployment::service_id.eq(&service.id))
+        .await?
+        .expect("the Deployment exists");
+    assert_eq!(deployment.status, "running");
+    assert_eq!(deployment.error_message, None);
+
+    Ok(())
+}
