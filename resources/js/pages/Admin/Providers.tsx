@@ -128,7 +128,7 @@ export default function AdminProviders({
                                                 className={`rounded px-1.5 py-0.5 text-[10.5px] font-medium ${
                                                     provider.enabled
                                                         ? 'bg-kumo-success-tint text-kumo-success'
-                                                        : 'bg-kumo-tint text-kumo-subtle'
+                                                        : 'bg-subtle text-kumo-subtle'
                                                 }`}
                                             >
                                                 {provider.enabled ? 'aktif' : 'nonaktif'}

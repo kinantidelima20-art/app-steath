@@ -66,7 +66,7 @@ function formatTime(value: string | null): string {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
     return (
-        <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line px-4 py-3.5">
+        <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 px-4 py-3.5">
             <p className="text-[11.5px] tracking-wide text-kumo-subtle uppercase">{label}</p>
             <p className="mt-1 text-[22px] font-semibold tracking-tight text-kumo-strong tabular-nums">{value}</p>
             {hint && <p className="mt-0.5 text-[11.5px] text-kumo-subtle">{hint}</p>}
@@ -171,7 +171,7 @@ export default function Dashboard({
                 </div>
 
                 <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-                    <section className="overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                    <section className="overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                         <div className="flex items-center justify-between border-b border-kumo-line px-5 py-3">
                             <h2 className="text-[13.5px] font-medium text-kumo-default">Deployment terakhir</h2>
                             <Link
@@ -224,7 +224,7 @@ export default function Dashboard({
                         )}
                     </section>
 
-                    <section className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                    <section className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                         <h2 className="text-[13.5px] font-medium text-kumo-default">Kapasitas</h2>
                         <p className="mt-0.5 text-[11.5px] text-kumo-subtle">Pemakaian terakhir dari Node Agent.</p>
 
@@ -276,7 +276,7 @@ export default function Dashboard({
                     </div>
 
                     {projects.length === 0 ? (
-                        <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                        <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                             <Empty
                                 title="Belum ada Project"
                                 hint="Mulai dengan membuat Project, lalu tambahkan Service dari repository Git."
@@ -295,7 +295,7 @@ export default function Dashboard({
                                 <Link
                                     key={project.id}
                                     href={`/dashboard/projects/${project.id}`}
-                                    className="group rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-4 no-underline transition hover:bg-kumo-tint"
+                                    className="group rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-4 no-underline transition hover:bg-kumo-tint"
                                 >
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">

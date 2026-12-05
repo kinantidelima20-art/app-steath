@@ -102,7 +102,7 @@ export default function AdminIncidents({ user, incidents }: { user: AdminUser; i
                                             </p>
                                         )}
                                     </div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center gap-2">
                                         <StatusBadge status={incident.severity} />
                                         <StatusBadge status={incident.status} />
                                         <Form

@@ -5,7 +5,12 @@ import type { ReactNode } from 'react';
  * Auth surfaces use the same Kumo primitives as the rest of the console, so the
  * sign-in screen is the dashboard's design system rather than a second theme.
  */
-export const authInputClass = cn(inputVariants({ size: 'lg', focusIndicator: true }), 'w-full');
+/* The theme fills inputs instead of stroking them, and finds them by this
+   marker; the auth card carries the card marker, so the fill lands here too. */
+export const authInputClass = cn(
+    inputVariants({ size: 'lg', focusIndicator: true }),
+    'w-full shadow-[var(--shadow-control)]',
+);
 
 export const authLinkClass = 'font-medium text-kumo-link no-underline hover:underline';
 
@@ -36,7 +41,7 @@ export function AuthShell({
             <div className="w-full max-w-[380px]">
                 <AuthBrand />
 
-                <div className="rounded-lg bg-kumo-base p-6 shadow-xs ring ring-kumo-line sm:p-7">
+                <div className="rounded-lg bg-kumo-base p-6 shadow-[var(--shadow-card)] ring-0 sm:p-7">
                     <h1 className="text-[20px] font-semibold tracking-tight">{title}</h1>
                     {description && <p className="mt-1.5 text-sm leading-relaxed text-kumo-subtle">{description}</p>}
                     <div className="mt-6">{children}</div>

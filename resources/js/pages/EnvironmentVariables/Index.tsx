@@ -110,7 +110,7 @@ export default function EnvironmentVariablesIndex({
                     />
                 )}
 
-                <section className="overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                <section className="overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                     {variables.length === 0 ? (
                         <Empty
                             title="Belum ada Environment Variable"

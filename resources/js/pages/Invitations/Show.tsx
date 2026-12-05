@@ -27,7 +27,7 @@ export default function InvitationShow({
             <Head title="Undangan Organization" />
 
             <main className="flex min-h-[100dvh] items-center justify-center bg-kumo-canvas px-4 py-14 text-kumo-strong">
-                <section className="w-full max-w-[520px] rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-7">
+                <section className="w-full max-w-[520px] rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-7">
                     <p className="text-[11.5px] tracking-wide text-kumo-subtle uppercase">Undangan</p>
                     <h1 className="mt-1 text-[22px] font-semibold tracking-tight">
                         Bergabung dengan {invitation.organizationName}

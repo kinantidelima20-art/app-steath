@@ -8,11 +8,36 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap">
 
+        <!-- Resolve the theme before first paint: the stored choice, else the OS
+             preference. Kept inline and dependency-free so there is no flash. -->
+        <script>
+            (function () {
+                try {
+                    var stored = localStorage.getItem('theme:mode');
+                    var dark =
+                        stored === 'dark' ||
+                        ((stored === null || stored === 'system') &&
+                            window.matchMedia('(prefers-color-scheme: dark)').matches);
+                    var root = document.documentElement;
+                    root.dataset.mode = dark ? 'dark' : 'light';
+                    root.classList.toggle('dark', dark);
+                    root.style.colorScheme = dark ? 'dark' : 'light';
+                    var themeColor = document.querySelector('meta[name="theme-color"]');
+                    if (themeColor) {
+                        themeColor.setAttribute('content', dark ? '#141416' : '#ececee');
+                    }
+                } catch (error) {
+                    document.documentElement.dataset.mode = 'dark';
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+        </script>
+
         {{ vite_react_refresh() }}
         {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
         {{ inertia_head }}
     </head>
-    <body class="bg-kumo-canvas text-kumo-strong antialiased">
+    <body class="bg-canvas text-fg antialiased">
         {{ inertia }}
     </body>
 </html>

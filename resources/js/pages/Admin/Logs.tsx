@@ -38,7 +38,7 @@ export default function AdminLogs({ user, events }: { user: AdminUser; events: P
                                             <summary className="cursor-pointer text-[11px] text-kumo-subtle hover:text-kumo-subtle">
                                                 Detail
                                             </summary>
-                                            <pre className="mt-1 max-h-40 overflow-auto rounded bg-kumo-elevated p-2 text-[11px] whitespace-pre-wrap text-kumo-subtle">
+                                            <pre className="mt-1 max-h-40 overflow-auto rounded bg-subtle p-2 text-[11px] whitespace-pre-wrap text-kumo-subtle">
                                                 {event.details}
                                             </pre>
                                         </details>

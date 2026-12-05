@@ -28,7 +28,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
 
         return (
             <div className="flex min-h-screen items-center justify-center bg-kumo-canvas px-6 text-kumo-strong">
-                <div className="w-full max-w-md rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-6 text-center">
+                <div className="w-full max-w-md rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-6 text-center">
                     <h1 className="text-[16px] font-semibold text-kumo-strong">Ada yang salah di halaman ini</h1>
                     <p className="mt-2 text-[12.5px] text-kumo-subtle">
                         Halaman gagal dirender. Data tidak hilang — coba muat ulang, atau kembali ke Dashboard.

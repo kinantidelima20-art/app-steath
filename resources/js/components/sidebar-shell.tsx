@@ -4,6 +4,7 @@ import { SignOut, type Icon } from '@phosphor-icons/react';
 import { useCallback, useState, type ReactNode } from 'react';
 
 import { activeNavigationHref } from '../lib/navigation';
+import { ThemeToggle } from './theme-toggle';
 import { Button } from './ui';
 
 export interface ShellNavItem {
@@ -50,13 +51,13 @@ export function AppShell({
             collapsible="icon"
             open={open}
             onOpenChange={setOpen}
-            className="h-svh overflow-hidden bg-kumo-canvas text-kumo-strong"
+            className="h-svh overflow-hidden bg-canvas text-fg"
         >
             <Sidebar>
                 <Sidebar.Header>
                     {brand}
                     {badge && (
-                        <span className="ml-1 rounded-full border border-kumo-line bg-kumo-tint px-2 py-0.5 text-[10.5px] font-medium tracking-wide text-kumo-default uppercase group-data-[state=collapsed]/sidebar:hidden">
+                        <span className="ml-1 rounded-full bg-subtle px-2 py-0.5 text-[10.5px] font-medium tracking-wide text-kumo-default uppercase group-data-[state=collapsed]/sidebar:hidden">
                             {badge}
                         </span>
                     )}
@@ -129,6 +130,7 @@ export function AppShell({
 
                         <div className="flex items-center gap-2">
                             {actions}
+                            <ThemeToggle />
                             <NavToggle />
                         </div>
                     </div>

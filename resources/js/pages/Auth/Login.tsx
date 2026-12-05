@@ -37,7 +37,7 @@ export default function Login({ status }: Props) {
                 <div className="w-full max-w-[380px]">
                     <AuthBrand />
 
-                    <div className="rounded-lg bg-kumo-base p-6 shadow-xs ring ring-kumo-line sm:p-7">
+                    <div className="rounded-lg bg-kumo-base p-6 shadow-[var(--shadow-card)] ring-0 sm:p-7">
                         <h1 className="text-[20px] font-semibold tracking-tight">Masuk</h1>
                         <p className="mt-1.5 text-sm leading-relaxed text-kumo-subtle">
                             Kelola Project, Service, dan Deployment Anda.
@@ -67,6 +67,7 @@ export default function Login({ status }: Props) {
 
                             <InputGroup
                                 size="lg"
+                                className="shadow-[var(--shadow-control)] ring-0"
                                 label="Password"
                                 error={errors.password ? { message: errors.password, match: true } : undefined}
                             >

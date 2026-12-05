@@ -144,7 +144,7 @@ export default function ServiceShow({
                 </div>
 
                 <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                         <h2 className="text-[13px] font-semibold tracking-wide text-kumo-default uppercase">
                             Konfigurasi
                         </h2>
@@ -180,7 +180,7 @@ export default function ServiceShow({
                         </dl>
                     </div>
 
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                         <h2 className="text-[13px] font-semibold tracking-wide text-kumo-default uppercase">
                             Deploy saat push
                         </h2>
@@ -224,7 +224,7 @@ export default function ServiceShow({
                     </div>
                 </section>
 
-                <section className="mt-4 overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                <section className="mt-4 overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                     <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4">
                         <h2 className="text-[13px] font-semibold tracking-wide text-kumo-default uppercase">
                             Deployment
@@ -292,7 +292,7 @@ export default function ServiceShow({
                     )}
                 </section>
 
-                <section className="mt-4 rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                <section className="mt-4 rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                     <div className="flex items-center justify-between">
                         <div>
                             <h2 className="text-[13px] font-semibold tracking-wide text-kumo-default uppercase">
@@ -312,7 +312,7 @@ export default function ServiceShow({
                     </div>
                 </section>
 
-                <section className="mt-4 rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                <section className="mt-4 rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 className="text-[13px] font-semibold tracking-wide text-kumo-default uppercase">
@@ -406,7 +406,7 @@ export default function ServiceShow({
                     )}
                 </section>
 
-                <section className="mt-4 rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                <section className="mt-4 rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 className="text-[13px] font-semibold tracking-wide text-kumo-default uppercase">

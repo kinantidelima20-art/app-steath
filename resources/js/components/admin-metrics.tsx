@@ -11,8 +11,7 @@ export interface HostPoint {
 }
 
 const sparkToneClass = {
-    brand: 'text-kumo-brand',
-    info: 'text-kumo-info',
+    accent: 'text-accent',
     neutral: 'text-kumo-subtle',
 } as const;
 
@@ -88,9 +87,9 @@ export function MetricCard({
               : 'text-kumo-subtle';
 
     return (
-        <article className="rounded-lg bg-kumo-base p-3.5 shadow-xs ring ring-kumo-line">
+        <article className="rounded-lg bg-surface p-3.5 shadow-[var(--shadow-card)]">
             <header className="flex items-center gap-2">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-kumo-control text-kumo-subtle ring ring-kumo-hairline">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-subtle text-kumo-subtle">
                     <Icon size={13} />
                 </span>
                 <h3 className="truncate text-[11.5px] font-medium text-kumo-subtle">{label}</h3>
@@ -124,12 +123,10 @@ export function ResourceChart({
     values,
     labels,
     format,
-    tone = 'brand',
 }: {
     values: number[];
     labels: string[];
     format: (value: number) => string;
-    tone?: 'brand' | 'info';
 }) {
     if (values.length < 2) {
         return (
@@ -156,7 +153,7 @@ export function ResourceChart({
     const middle = Math.floor((labels.length - 1) / 2);
 
     return (
-        <div className={tone === 'brand' ? 'text-kumo-brand' : 'text-kumo-info'}>
+        <div className="text-accent">
             <div className="flex gap-2">
                 <div className="flex h-[200px] w-12 shrink-0 flex-col justify-between text-right text-[10px] text-kumo-subtle tabular-nums">
                     <span>{format(hi)}</span>
@@ -177,8 +174,7 @@ export function ResourceChart({
                             x2={width}
                             y1={height * ratio}
                             y2={height * ratio}
-                            stroke="currentColor"
-                            strokeOpacity={0.12}
+                            stroke="var(--border)"
                             strokeWidth={1}
                             vectorEffect="non-scaling-stroke"
                         />

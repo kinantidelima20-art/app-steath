@@ -3,6 +3,14 @@
    and Tailwind does not scan `node_modules/`, so both the `@source` and the
    import order below follow Kumo's documented setup. */
 @source '../../node_modules/@cloudflare/kumo/dist/**/*.{js,jsx,ts,tsx}';
+
+/* Declare the cascade order up front. `@ui-sdk/core/web.css` is imported into
+   the `components` layer, and the bundle ends up emitting only `@layer theme;`
+   from Tailwind's own order statement, so `components` lands after `utilities`
+   and outranks every Tailwind class (it was boxing Kumo's pagination control and
+   squaring the password field). */
+@layer theme, base, components, utilities;
+
 @import '@cloudflare/kumo/styles/tailwind';
 @import 'tailwindcss';
 
@@ -24,6 +32,180 @@
     /* Cloudflare's mark colour. The interactive brand colour stays `kumo-brand`
        (blue); this is only for the product mark, as on dash.cloudflare.com. */
     --color-mark: #f6821f;
+
+    /* UI Stacks surfaces as utilities, so components can say `bg-subtle` and
+       `text-fg` instead of carrying hex values. Each points at the theme block
+       below, which is the single source of truth for both modes. */
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-raised: var(--raised);
+    --color-subtle: var(--subtle);
+    --color-muted: var(--muted);
+    --color-fg: var(--fg);
+    --color-border-soft: var(--border-soft);
+    --color-edge: var(--edge);
+
+    /* The theme's blue accent, taken from the kit. Kumo's `--color-kumo-brand`
+       is the blue one; its `--text-color-kumo-brand` is Cloudflare's orange and
+       is meant for text, not for charts. */
+    --color-accent: var(--color-kumo-brand);
+}
+
+/* UI Stacks theme: Studio look, Blue accent. Paste after the kit's tokens in globals.css. */
+
+:root {
+    --canvas: #ececee;
+    --bg: #f6f6f7;
+    --surface: #ffffff;
+    --raised: #ffffff;
+    --subtle: #f1f1f3;
+    --muted: #e7e7ea;
+    --studio-btn: var(--subtle);
+    --studio-line: #e4e4e7;
+    --studio-line-soft: #00000014;
+    --shadow-card: none;
+    --shadow-btn-secondary: none;
+    --shadow-overlay: 0 2px 6px rgb(0 0 0 / 0.06), 0 16px 40px -6px rgb(0 0 0 / 0.16);
+    --border: transparent;
+    --border-soft: transparent;
+    --edge: transparent;
+    --shadow-control: none;
+    --shadow-hairline: none;
+    --beam-offset: 0px;
+}
+
+.dark {
+    --canvas: #141416;
+    --studio-btn: var(--raised);
+    --studio-line: #3a3a3a;
+    --studio-line-soft: #ffffff14;
+    --shadow-card: none;
+    --shadow-btn-secondary: none;
+    --shadow-overlay: 0 2px 6px rgb(0 0 0 / 0.3), 0 16px 40px -6px rgb(0 0 0 / 0.6);
+    --border: transparent;
+    --border-soft: transparent;
+    --edge: transparent;
+    --shadow-control: none;
+    --shadow-hairline: none;
+    --beam-offset: 0px;
+}
+
+/* Studio: no strokes, so inputs inside a card are filled a step darker than the card and secondary buttons take --studio-btn. */
+[class*='shadow-[var(--shadow-card)]'] [class*='shadow-[var(--shadow-control)]']:not(.absolute) {
+    background-color: var(--subtle);
+}
+[class*='shadow-[var(--shadow-card)]'] [class*='shadow-[var(--shadow-btn-secondary)]']:not(.absolute) {
+    background-color: var(--studio-btn, var(--subtle));
+}
+[class*='shadow-[var(--shadow-card)]']
+    :is([class*='bg-subtle'], [class*='bg-muted'])
+    :is([class*='shadow-[var(--shadow-control)]'], [class*='shadow-[var(--shadow-btn-secondary)]']):not(.absolute) {
+    background-color: var(--surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent);
+}
+[class*='shadow-[var(--shadow-card)]']
+    :is([class*='bg-subtle'], [class*='bg-muted'])
+    [class*='shadow-[var(--shadow-btn-secondary)]']:not(.absolute) {
+    background-color: var(--raised);
+}
+/* The theme scopes its input fill to cards. Dialogs are the other raised
+   surface, so they get the same treatment: a field one step darker than the
+   dialog instead of a stroke. Without this a light dialog shows white inputs on
+   white. */
+[role='dialog'] [class*='shadow-[var(--shadow-control)]']:not(.absolute) {
+    background-color: var(--subtle);
+}
+
+[role='dialog'] [class*='shadow-[var(--shadow-btn-secondary)]']:not(.absolute) {
+    background-color: var(--studio-btn, var(--subtle));
+}
+
+/* Kumo's `LayerCard` carries its own `shadow-xs` and `Dialog` its own
+   `shadow-xs` + ring. The marker is declared after those utilities in the class
+   list, but Tailwind emits them all into the same layer, so the component's
+   shadow would win. Settle the two markers here instead. */
+[class*='shadow-[var(--shadow-card)]'] {
+    box-shadow: var(--shadow-card);
+}
+
+[class*='shadow-[var(--shadow-overlay)]'] {
+    box-shadow: var(--shadow-overlay);
+}
+
+/* Lines that are part of a component's design stay: connectors, chart baselines, separators. */
+:is([stroke='var(--border)'], [class~='stroke-[var(--border)]']) {
+    stroke: var(--studio-line);
+}
+:is([stroke='var(--border-soft)'], [class~='stroke-[var(--border-soft)]']) {
+    stroke: var(--studio-line-soft);
+}
+:is([class~='bg-border'], [class~='bg-[var(--border)]']) {
+    background-color: var(--studio-line);
+}
+:is([class~='bg-border-soft'], [class~='bg-[var(--border-soft)]'], [class~='bg-[var(--edge)]']) {
+    background-color: var(--studio-line-soft);
+}
+:is([class~='before:bg-border'], [class~='before:bg-[var(--border)]'])::before {
+    background-color: var(--studio-line);
+}
+[class~='before:bg-[var(--border-soft)]']::before {
+    background-color: var(--studio-line-soft);
+}
+
+/* Bridge: the theme block above is written against a kit that defines `--fg`
+   and a blue accent, and switches modes with `.dark`. Kumo — the kit this
+   console actually ships — defines neither `--fg` nor `.dark`, and its brand
+   token `--text-color-kumo-brand` is orange. `--fg` and the accent therefore
+   come from Kumo (`--text-color-kumo-default`, blue `--color-kumo-brand`), and
+   the maps below connect the two token sets one direction per mode so no
+   variable refers back to itself.
+
+   The theme's dark block only overrides the canvas, the lines and the shadows,
+   leaving the surfaces to the kit; the light block defines every surface. So in
+   light the theme's surfaces are handed to Kumo, and in dark Kumo's mode-aware
+   surfaces are handed to the theme. */
+:root {
+    --fg: var(--text-color-kumo-default);
+    --color-kumo-canvas: var(--canvas);
+    --color-kumo-line: var(--studio-line);
+    --color-kumo-hairline: var(--studio-line-soft);
+}
+
+:root[data-mode='light'] {
+    --color-kumo-base: var(--surface);
+    --color-kumo-elevated: var(--raised);
+    --color-kumo-tint: var(--subtle);
+    --color-kumo-fill: var(--muted);
+}
+
+/* `data-mode="dark"` is what the document actually carries; `.dark` alone would
+   never match. Kumo's dark block uses `[data-mode="dark"]:not([data-theme])`,
+   which outweighs a bare attribute selector, so `:root` is added here to match
+   its specificity and win on source order. */
+:root[data-mode='dark'],
+:root.dark {
+    --bg: var(--color-kumo-canvas);
+    --surface: var(--color-kumo-base);
+    --raised: var(--color-kumo-elevated);
+    --subtle: var(--color-kumo-tint);
+    --muted: var(--color-kumo-fill);
+}
+
+/* `light-dark()` is compiled into the `--lightningcss-light/dark` pair. Kumo
+   declares them in its `base` layer, but ui-sdk's `components` layer declares
+   the light branch again — and a later layer wins — so every kit token would
+   resolve to its light value even under `data-mode="dark"`. Declaring the pair
+   unlayered for each mode keeps both kits on the mode the console picked, and
+   stops the OS preference from overriding an explicit Terang/Gelap choice. */
+:root[data-mode='light'] {
+    --lightningcss-light: initial;
+    --lightningcss-dark: ;
+}
+
+:root[data-mode='dark'],
+:root.dark {
+    --lightningcss-light: ;
+    --lightningcss-dark: initial;
 }
 
 /* Native buttons default to `cursor: default`; keep the pointer affordance in

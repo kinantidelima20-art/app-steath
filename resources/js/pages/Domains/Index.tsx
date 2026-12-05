@@ -82,7 +82,7 @@ export default function DomainsIndex({
                 description={`Custom Domain untuk ${organization.name}`}
             >
                 {can_manage && available.length > 0 && (
-                    <section className="mb-6 rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                    <section className="mb-6 rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                         <h2 className="text-[13px] font-semibold text-kumo-default">Tambah Custom Domain</h2>
                         <p className="mt-1 text-[12.5px] text-kumo-subtle">
                             Satu Service punya satu Custom Domain. Verifikasi lewat TXT record sebelum domain diarahkan
@@ -149,7 +149,7 @@ export default function DomainsIndex({
                 )}
 
                 {domains.length === 0 ? (
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                         <Empty
                             title="Belum ada Custom Domain"
                             hint="Service tetap bisa diakses lewat Platform Subdomain. Custom Domain dibutuhkan bila aplikasi harus memakai nama milik sendiri."
@@ -160,7 +160,7 @@ export default function DomainsIndex({
                         {domains.map((domain) => (
                             <section
                                 key={domain.id}
-                                className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5"
+                                className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5"
                             >
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div>

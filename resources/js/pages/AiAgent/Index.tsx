@@ -278,7 +278,7 @@ export default function AiAgentIndex({
                 description="Sesi Codex pada repository publik, berjalan di runtime terpisah."
             >
                 {!enabled ? (
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                         <p className="text-[13px] text-kumo-default">AI Agent runtime belum dikonfigurasi.</p>
                         <p className="mt-1 text-[12.5px] text-kumo-subtle">
                             Isi <code className="text-kumo-default">AI_AGENT_RUNTIME_URL</code> dan{' '}
@@ -289,7 +289,7 @@ export default function AiAgentIndex({
                 ) : (
                     <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
                         <aside className="space-y-3">
-                            <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-3">
+                            <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-3">
                                 <div className="flex items-center justify-between">
                                     <p className="text-[12px] font-medium text-kumo-default">Sesi</p>
                                     {info && (
@@ -346,7 +346,7 @@ export default function AiAgentIndex({
                             </div>
 
                             <form
-                                className="space-y-2 rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-3"
+                                className="space-y-2 rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-3"
                                 onSubmit={(event) => {
                                     event.preventDefault();
                                     void createSession();
@@ -383,7 +383,7 @@ export default function AiAgentIndex({
                             </form>
                         </aside>
 
-                        <section className="flex min-h-[560px] flex-col rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                        <section className="flex min-h-[560px] flex-col rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                             {error && (
                                 <div className="bg-kumo-danger-tint px-4 py-2 text-[12px] text-kumo-danger">
                                     {error}

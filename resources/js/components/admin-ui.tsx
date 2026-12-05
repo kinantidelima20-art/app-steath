@@ -15,32 +15,37 @@ export function Stat({ label, value, hint }: { label: string; value: number | st
 /**
  * Admin surfaces are Kumo `LayerCard`s: the secondary layer carries the title,
  * the primary layer the body — the same two-tone stack dash.cloudflare.com uses.
+ *
+ * The UI Stacks theme draws cards without a stroke: the marker class lets its
+ * CSS find the card, and the ring is dropped so only overlays carry shadow.
  */
 export function Card({
     title,
     description,
     actions,
+    className = '',
     children,
 }: {
     title?: string;
     description?: string;
     actions?: ReactNode;
+    className?: string;
     children: ReactNode;
 }) {
     if (!title && !actions) {
-        return <LayerCard>{children}</LayerCard>;
+        return <LayerCard className={`shadow-[var(--shadow-card)] ring-0 ${className}`}>{children}</LayerCard>;
     }
 
     return (
-        <LayerCard>
-            <LayerCard.Secondary className="flex flex-wrap items-center justify-between gap-3">
+        <LayerCard className={`shadow-[var(--shadow-card)] ring-0 ${className}`}>
+            <LayerCard.Secondary className="my-0 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     {title && <h2 className="text-[13px] font-semibold text-kumo-default">{title}</h2>}
                     {description && <p className="mt-0.5 text-[11.5px] text-kumo-subtle">{description}</p>}
                 </div>
                 {actions}
             </LayerCard.Secondary>
-            <LayerCard.Primary className="p-0">{children}</LayerCard.Primary>
+            <LayerCard.Primary className="rounded-none p-0 ring-0">{children}</LayerCard.Primary>
         </LayerCard>
     );
 }
@@ -73,7 +78,7 @@ export function Th({ children, className = '' }: { children: ReactNode; classNam
     return (
         <th
             scope="col"
-            className={`border-b border-kumo-fill bg-kumo-base px-4 py-2 text-[11.5px] font-semibold text-kumo-default ${className}`}
+            className={`border-b border-kumo-fill bg-surface px-4 py-2 text-[11.5px] font-semibold text-kumo-default ${className}`}
         >
             {children}
         </th>

@@ -64,7 +64,7 @@ export default function DatabasesIndex({
                 description={`${databases.length} Database di ${organization.name}`}
             >
                 {databases.length === 0 ? (
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line px-6 py-14 text-center">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 px-6 py-14 text-center">
                         <h2 className="text-[15px] font-medium">Belum ada Database</h2>
                         <p className="mx-auto mt-1 max-w-md text-[12.5px] text-kumo-subtle">
                             Database dibuat dari tab Database di sebuah Project.{' '}
@@ -77,7 +77,7 @@ export default function DatabasesIndex({
                         </LinkButton>
                     </div>
                 ) : (
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[560px] text-left">
                                 <thead>

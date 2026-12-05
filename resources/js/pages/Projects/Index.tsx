@@ -95,7 +95,7 @@ export default function ProjectsIndex({ user, organization, member, projects, ca
                 )}
 
                 {projects.length === 0 ? (
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                         <Empty
                             title="Belum ada Project"
                             hint="Satu Project menampung Service, Database, dan Domain untuk satu aplikasi."
@@ -109,7 +109,7 @@ export default function ProjectsIndex({ user, organization, member, projects, ca
                         />
                     </div>
                 ) : filtered.length === 0 ? (
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line px-6 py-10 text-center text-[13px] text-kumo-subtle">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 px-6 py-10 text-center text-[13px] text-kumo-subtle">
                         Tidak ada Project yang cocok dengan “{search}”.
                     </div>
                 ) : (
@@ -118,7 +118,7 @@ export default function ProjectsIndex({ user, organization, member, projects, ca
                             <Link
                                 key={project.id}
                                 href={`/dashboard/projects/${project.id}`}
-                                className="group flex min-h-[112px] flex-col justify-between rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-4 no-underline transition hover:bg-kumo-tint"
+                                className="group flex min-h-[112px] flex-col justify-between rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-4 no-underline transition hover:bg-kumo-tint"
                             >
                                 <div>
                                     <h3 className="truncate text-[14px] font-medium text-kumo-strong">

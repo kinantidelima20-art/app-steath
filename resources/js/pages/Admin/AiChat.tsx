@@ -213,14 +213,14 @@ function ContextMeter({ usage, model }: { usage: Usage | null; model: ModelInfo 
     const percent = usage.budgetTokens > 0 ? Math.min(100, (spent / usage.budgetTokens) * 100) : 0;
 
     return (
-        <div className="shrink-0 rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line px-3 py-2">
+        <div className="shrink-0 rounded-lg bg-surface shadow-[var(--shadow-card)] px-3 py-2">
             <div className="flex items-baseline justify-between text-[11px] text-kumo-subtle">
                 <span>Budget hari ini</span>
                 <span className="tabular-nums text-kumo-subtle">
                     {spent.toLocaleString('id-ID')} / {usage.budgetTokens.toLocaleString('id-ID')}
                 </span>
             </div>
-            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-kumo-tint">
+            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-subtle">
                 <div
                     className={`h-full ${percent > 90 ? 'bg-kumo-danger' : 'bg-kumo-brand'}`}
                     style={{ width: `${percent}%` }}
@@ -241,7 +241,7 @@ function ToolPart({ part }: { part: Part }) {
     const running = part.state === 'running';
 
     return (
-        <div className="rounded-md bg-kumo-elevated ring ring-kumo-hairline">
+        <div className="rounded-md bg-subtle">
             <button
                 type="button"
                 onClick={() => setOpen((value) => !value)}
@@ -584,7 +584,7 @@ export default function AdminAiChat({ user, enabled }: { user: AdminUser; enable
                 }
             >
                 {!enabled ? (
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                    <div className="rounded-lg bg-surface shadow-[var(--shadow-card)] p-5">
                         <p className="text-[13px] text-kumo-default">Console Assistant belum diaktifkan.</p>
                         <p className="mt-1 text-[12.5px] text-kumo-subtle">
                             Set <code className="text-kumo-default">ADMIN_ASSISTANT_ENABLED=true</code> pada deployment
@@ -613,7 +613,7 @@ export default function AdminAiChat({ user, enabled }: { user: AdminUser; enable
                                 tabIndex={0}
                                 role="group"
                                 aria-label="Daftar percakapan"
-                                className="max-h-[280px] overflow-y-auto rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kumo-brand/60 lg:max-h-[calc(100vh-16rem)]"
+                                className="max-h-[280px] overflow-y-auto rounded-lg bg-surface shadow-[var(--shadow-card)] p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kumo-brand/60 lg:max-h-[calc(100vh-16rem)]"
                             >
                                 {conversations.length === 0 && (
                                     <p className="px-1 py-1.5 text-[11.5px] text-kumo-subtle">Belum ada percakapan.</p>
@@ -622,7 +622,7 @@ export default function AdminAiChat({ user, enabled }: { user: AdminUser; enable
                                     <div
                                         key={conversation.id}
                                         className={`flex items-center gap-1.5 rounded-md px-2 py-1.5 ${
-                                            conversation.id === selectedId ? 'bg-kumo-tint' : 'hover:bg-kumo-tint'
+                                            conversation.id === selectedId ? 'bg-subtle' : 'hover:bg-subtle'
                                         }`}
                                     >
                                         <button
@@ -651,7 +651,7 @@ export default function AdminAiChat({ user, enabled }: { user: AdminUser; enable
                             </div>
                         </aside>
 
-                        <section className="flex min-h-[600px] flex-col rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                        <section className="flex min-h-[600px] flex-col rounded-lg bg-surface shadow-[var(--shadow-card)]">
                             <header className="flex flex-wrap items-center justify-between gap-2 border-b border-kumo-line px-4 py-2.5">
                                 <label htmlFor="ai-chat-model" className="sr-only">
                                     Model
@@ -672,14 +672,14 @@ export default function AdminAiChat({ user, enabled }: { user: AdminUser; enable
                                 </select>
                                 {selectedModel && (
                                     <div className="flex items-center gap-1.5 text-[10.5px] text-kumo-subtle">
-                                        <span className="rounded bg-kumo-tint px-1.5 py-0.5">
+                                        <span className="rounded bg-subtle px-1.5 py-0.5">
                                             {Math.round(selectedModel.contextWindow / 1000)}k context
                                         </span>
                                         {selectedModel.reasoning && (
-                                            <span className="rounded bg-kumo-tint px-1.5 py-0.5">reasoning</span>
+                                            <span className="rounded bg-subtle px-1.5 py-0.5">reasoning</span>
                                         )}
                                         {selectedModel.vision && (
-                                            <span className="rounded bg-kumo-tint px-1.5 py-0.5">vision</span>
+                                            <span className="rounded bg-subtle px-1.5 py-0.5">vision</span>
                                         )}
                                     </div>
                                 )}
@@ -704,7 +704,7 @@ export default function AdminAiChat({ user, enabled }: { user: AdminUser; enable
                             )}
 
                             {settingsOpen && (
-                                <div className="space-y-3 border-b border-kumo-line bg-kumo-elevated px-4 py-3">
+                                <div className="space-y-3 border-b border-kumo-line bg-subtle px-4 py-3">
                                     <div className="flex items-center justify-between">
                                         <p className="text-[12px] font-medium text-kumo-default">Provider AI</p>
                                         {deployment && (
@@ -721,7 +721,7 @@ export default function AdminAiChat({ user, enabled }: { user: AdminUser; enable
                                     {providers.map((provider) => (
                                         <div
                                             key={provider.id}
-                                            className="flex flex-wrap items-center gap-2 rounded-md bg-kumo-base px-2.5 py-1.5 ring ring-kumo-hairline"
+                                            className="flex flex-wrap items-center gap-2 rounded-md bg-surface px-2.5 py-1.5"
                                         >
                                             <div className="min-w-0 flex-1">
                                                 <p className="truncate text-[12px] text-kumo-default">
@@ -843,7 +843,7 @@ export default function AdminAiChat({ user, enabled }: { user: AdminUser; enable
 
                             <div ref={transcript} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
                                 {messages.length === 0 && (
-                                    <div className="rounded-lg bg-kumo-elevated px-3 py-2.5 ring ring-kumo-hairline">
+                                    <div className="rounded-lg bg-subtle px-3 py-2.5">
                                         <p className="text-[12.5px] text-kumo-default">Tanyakan kondisi platform.</p>
                                         <p className="mt-1 text-[11.5px] text-kumo-subtle">
                                             Contoh: “deploy mana yang gagal hari ini”, “berapa user aktif”, “apakah

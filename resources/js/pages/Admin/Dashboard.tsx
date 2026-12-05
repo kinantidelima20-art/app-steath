@@ -19,7 +19,7 @@ const signed = (value: number, digits: number, suffix: string) =>
     `${value >= 0 ? '+' : ''}${value.toFixed(digits)}${suffix}`;
 const tabClass = (active: boolean) =>
     `rounded px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
-        active ? 'bg-kumo-base text-kumo-strong shadow-xs' : 'text-kumo-subtle hover:text-kumo-strong'
+        active ? 'bg-surface text-kumo-strong' : 'text-kumo-subtle hover:text-kumo-strong'
     }`;
 
 interface RecentDeployment {
@@ -126,7 +126,7 @@ export default function AdminDashboard({
                         hint={`sejak awal ${rangeMeta.label}`}
                         changeTone="danger"
                         history={cpuHistory}
-                        sparkTone="brand"
+                        sparkTone="accent"
                     />
                     <MetricCard
                         icon={Memory}
@@ -137,7 +137,7 @@ export default function AdminDashboard({
                         change={memoryDelta !== null ? signed(memoryDelta, 1, '%') : undefined}
                         changeTone="success"
                         history={memoryHistory}
-                        sparkTone="info"
+                        sparkTone="accent"
                     />
                     <MetricCard
                         icon={HardDrive}
@@ -150,9 +150,9 @@ export default function AdminDashboard({
                     />
                 </section>
 
-                <Card title="Resource Usage" description="CPU dan memori host dari sampel Node Agent.">
+                <Card className="mt-4" title="Resource Usage" description="CPU dan memori host dari sampel Node Agent.">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-kumo-hairline px-4 py-3">
-                        <div className="inline-flex rounded-md bg-kumo-elevated p-0.5 ring ring-kumo-hairline">
+                        <div className="inline-flex rounded-md bg-subtle p-0.5">
                             {(['cpu', 'memory'] as const).map((option) => (
                                 <button
                                     key={option}
@@ -164,7 +164,7 @@ export default function AdminDashboard({
                                 </button>
                             ))}
                         </div>
-                        <div className="inline-flex rounded-md bg-kumo-elevated p-0.5 ring ring-kumo-hairline">
+                        <div className="inline-flex rounded-md bg-subtle p-0.5">
                             {RANGES.map((option) => (
                                 <button
                                     key={option.value}
@@ -178,16 +178,11 @@ export default function AdminDashboard({
                         </div>
                     </div>
                     <div className="p-4">
-                        <ResourceChart
-                            values={chartValues}
-                            labels={chartLabels}
-                            format={chartFormat}
-                            tone={metric === 'cpu' ? 'brand' : 'info'}
-                        />
+                        <ResourceChart values={chartValues} labels={chartLabels} format={chartFormat} />
                     </div>
                 </Card>
 
-                <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <Stat
                         label="Deployment aktif"
                         value={operations.activeDeployments}
@@ -198,7 +193,7 @@ export default function AdminDashboard({
                     <Stat label="Job antre" value={operations.queuedJobs} hint="Menunggu worker." />
                 </section>
 
-                <details className="mt-4 rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                <details className="mt-4 rounded-lg bg-surface shadow-[var(--shadow-card)]">
                     <summary className="cursor-pointer px-4 py-3 text-[13px] font-semibold text-kumo-default">
                         Ringkasan platform
                     </summary>
@@ -224,10 +219,7 @@ export default function AdminDashboard({
                     <Card title="Antrean Job" description="Status seluruh Job worker.">
                         <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4">
                             {['queued', 'running', 'succeeded', 'failed'].map((status) => (
-                                <div
-                                    key={status}
-                                    className="rounded-lg bg-kumo-elevated px-3 py-2.5 ring ring-kumo-hairline"
-                                >
+                                <div key={status} className="rounded-lg bg-subtle px-3 py-2.5">
                                     <p className="text-[10.5px] tracking-wide text-kumo-subtle uppercase">
                                         {statusLabel(status)}
                                     </p>

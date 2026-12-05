@@ -53,7 +53,7 @@ export default function ServicesIndex({
                 description={`${services.length} Service di ${organization.name}`}
             >
                 {services.length === 0 ? (
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                         <Empty
                             title="Belum ada Service"
                             hint="Service dibuat dari halaman Project. Setiap Service dibangun dari repository Git."
@@ -65,7 +65,7 @@ export default function ServicesIndex({
                         />
                     </div>
                 ) : (
-                    <div className="overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                    <div className="overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                         {services.map((service) => (
                             <Link
                                 key={service.id}

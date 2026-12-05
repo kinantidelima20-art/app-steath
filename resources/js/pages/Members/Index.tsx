@@ -71,7 +71,7 @@ export default function MembersIndex({
                 description={`${members.length} anggota di ${organization.name}`}
             >
                 {can_manage && (
-                    <section className="mb-6 rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                    <section className="mb-6 rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                         <h2 className="text-[13px] font-semibold text-kumo-default">Undang anggota</h2>
                         <p className="mt-1 text-[12.5px] text-kumo-subtle">
                             Undangan berlaku 7 hari. Email dikirim lewat konfigurasi mail platform; tautannya juga bisa
@@ -125,7 +125,7 @@ export default function MembersIndex({
                 )}
 
                 {invitations.length > 0 && (
-                    <section className="mb-6 overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                    <section className="mb-6 overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                         <div className="border-b border-kumo-line px-4 py-2.5 text-[11.5px] text-kumo-subtle">
                             Undangan menunggu
                         </div>
@@ -173,7 +173,7 @@ export default function MembersIndex({
                     </section>
                 )}
 
-                <section className="overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                <section className="overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                     {members.map((entry) => {
                         const isOwner = entry.role.split(',').some((r) => r.trim() === 'owner');
                         const isSelf = entry.userId === user.id;

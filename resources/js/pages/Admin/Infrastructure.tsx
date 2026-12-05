@@ -33,7 +33,7 @@ function Meter({ label, value, detail }: { label: string; value: number; detail:
                 <span className="text-kumo-subtle">{label}</span>
                 <span className="text-kumo-subtle tabular-nums">{detail}</span>
             </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-kumo-tint">
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
                 <div
                     className={`h-full ${value >= 90 ? 'bg-kumo-danger' : value >= 70 ? 'bg-kumo-warning' : 'bg-kumo-success'}`}
                     style={{ width: `${value}%` }}

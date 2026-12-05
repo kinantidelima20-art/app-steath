@@ -73,7 +73,7 @@ export default function SettingsIndex({
                 description="Identitas, kuota, dan tindakan berbahaya untuk Organization ini."
             >
                 <section className="grid gap-4 lg:grid-cols-2">
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                         <h2 className="text-[13px] font-semibold tracking-wide text-kumo-default uppercase">
                             Identitas
                         </h2>
@@ -104,7 +104,7 @@ export default function SettingsIndex({
                         </dl>
                     </div>
 
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                         <h2 className="text-[13px] font-semibold tracking-wide text-kumo-default uppercase">
                             Ganti nama
                         </h2>
@@ -151,7 +151,7 @@ export default function SettingsIndex({
                     </div>
                 </section>
 
-                <section className="mt-4 rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                <section className="mt-4 rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                     <h2 className="text-[13px] font-semibold tracking-wide text-kumo-default uppercase">Kuota</h2>
                     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <Quota label="Project" value={counts.projects} limit={limits.projects} />

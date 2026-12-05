@@ -134,7 +134,7 @@ export default function UsageIndex({
                     <Card label="Database" value={`${usage.counts.databases}`} />
                 </section>
 
-                <section className="mt-4 rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                <section className="mt-4 rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                     <h2 className="text-[13px] font-semibold tracking-wide text-kumo-default uppercase">
                         Batas Resource
                     </h2>
@@ -151,7 +151,7 @@ export default function UsageIndex({
                     </dl>
                 </section>
 
-                <section className="mt-4 overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                <section className="mt-4 overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                     <h2 className="px-4 pt-4 text-[13px] font-semibold tracking-wide text-kumo-default uppercase">
                         Project
                     </h2>
@@ -179,7 +179,7 @@ export default function UsageIndex({
                     </div>
                 </section>
 
-                <section className="mt-4 overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                <section className="mt-4 overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                     <h2 className="px-4 pt-4 text-[13px] font-semibold tracking-wide text-kumo-default uppercase">
                         Service
                     </h2>
@@ -211,7 +211,7 @@ export default function UsageIndex({
                     </div>
                 </section>
 
-                <section className="mt-4 overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                <section className="mt-4 overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                     <h2 className="px-4 pt-4 text-[13px] font-semibold tracking-wide text-kumo-default uppercase">
                         Database
                     </h2>
@@ -245,7 +245,7 @@ export default function UsageIndex({
 
 function Card({ label, value, used, limit }: { label: string; value: string; used?: number; limit?: number }) {
     return (
-        <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-4">
+        <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-4">
             <p className="text-[11.5px] tracking-wide text-kumo-subtle uppercase">{label}</p>
             <p className="mt-1 text-[20px] font-semibold tabular-nums">{value}</p>
             {used !== undefined && limit !== undefined && <Meter used={used} limit={limit} />}

@@ -9,7 +9,7 @@ import {
     LayerCard,
 } from '@cloudflare/kumo';
 import { Form } from '@inertiajs/react';
-import { useId, type ReactNode } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 
 /**
  * Shared primitives for the console, built on Cloudflare's own Kumo components
@@ -21,10 +21,29 @@ import { useId, type ReactNode } from 'react';
  */
 
 /** Kumo's `Input` base classes; `w-full` because console fields fill their column. */
-export const inputClass = cn(inputVariants({ size: 'base', focusIndicator: true }), 'w-full');
+export const inputClass = cn(
+    inputVariants({ size: 'base', focusIndicator: true }),
+    'w-full shadow-[var(--shadow-control)]',
+);
+
+/**
+ * Kumo's buttons, with the UI Stacks marker on the secondary variant: the theme
+ * gives secondary buttons a filled surface instead of a stroke, and its CSS
+ * finds them by this class. Kumo's default variant is `ghost`, so only an
+ * explicit `secondary` gets the marker.
+ */
+export function Button({ className, variant, ...props }: ComponentProps<typeof KumoButton>) {
+    return (
+        <KumoButton
+            {...props}
+            variant={variant}
+            className={cn(variant === 'secondary' ? 'shadow-[var(--shadow-btn-secondary)]' : '', className)}
+        />
+    );
+}
 
 /** Re-exported so pages import the buttons from one place. */
-export { KumoButton as Button, KumoLinkButton as LinkButton };
+export { KumoLinkButton as LinkButton };
 
 export const statusLabels: Record<string, string> = {
     queued: 'Antre',
@@ -113,7 +132,7 @@ export function Dot({ status }: { status: string }) {
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
     return (
-        <LayerCard className="px-4 py-3.5">
+        <LayerCard className="shadow-[var(--shadow-card)] ring-0 px-4 py-3.5">
             <p className="text-xs font-medium tracking-wide text-kumo-subtle uppercase">{label}</p>
             <p className="mt-1 text-[22px] leading-none font-semibold tracking-tight text-kumo-strong tabular-nums">
                 {value}
@@ -160,13 +179,14 @@ export function Empty({
                 title={text}
                 description={description ?? undefined}
                 contents={action}
+                className="rounded-none border-0 bg-transparent"
             />
         );
     }
 
     return (
         <div
-            className={`flex w-full flex-col items-center rounded-xl border border-kumo-fill bg-kumo-control text-kumo-default ${
+            className={`flex w-full flex-col items-center text-kumo-default ${
                 compact ? 'gap-4 px-6 py-8' : 'gap-6 px-10 py-16'
             }`}
         >
@@ -246,7 +266,7 @@ export function Modal({
 }) {
     return (
         <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
-            <Dialog size={size} className="p-5">
+            <Dialog size={size} className="p-5 shadow-[var(--shadow-overlay)]">
                 <div className="mb-1 flex items-start justify-between gap-4">
                     <Dialog.Title className="text-base font-semibold text-kumo-strong">{title}</Dialog.Title>
                     <Dialog.Close
@@ -307,12 +327,12 @@ export function FormModal({
                     <>
                         {children({ errors, processing })}
                         <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
-                            <KumoButton variant="secondary" type="button" onClick={onClose} disabled={processing}>
+                            <Button variant="secondary" type="button" onClick={onClose} disabled={processing}>
                                 Batal
-                            </KumoButton>
-                            <KumoButton variant={tone} type="submit" disabled={processing}>
+                            </Button>
+                            <Button variant={tone} type="submit" disabled={processing}>
                                 {processing ? submittingLabel : submitLabel}
-                            </KumoButton>
+                            </Button>
                         </div>
                     </>
                 )}
@@ -366,17 +386,17 @@ export function ConfirmModal({
             description={description}
             footer={
                 <>
-                    <KumoButton variant="secondary" type="button" onClick={onClose} disabled={busy}>
+                    <Button variant="secondary" type="button" onClick={onClose} disabled={busy}>
                         Batal
-                    </KumoButton>
-                    <KumoButton
+                    </Button>
+                    <Button
                         variant={tone === 'danger' ? 'destructive' : 'primary'}
                         type={action ? 'submit' : 'button'}
                         onClick={action ? undefined : onConfirm}
                         disabled={busy}
                     >
                         {busy ? 'Memproses…' : confirmLabel}
-                    </KumoButton>
+                    </Button>
                 </>
             }
         >

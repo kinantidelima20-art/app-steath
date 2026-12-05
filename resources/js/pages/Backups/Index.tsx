@@ -110,7 +110,7 @@ export default function BackupsIndex({
                     />
                 )}
 
-                <section className="overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                <section className="overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[720px] text-left">
                             <thead>
@@ -202,7 +202,7 @@ export default function BackupsIndex({
                     </div>
                 </section>
 
-                <section className="mt-6 overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                <section className="mt-6 overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                     <div className="border-b border-kumo-line px-5 py-3">
                         <h2 className="text-[13px] font-semibold text-kumo-default">Riwayat pemulihan</h2>
                     </div>
@@ -273,7 +273,7 @@ export default function BackupsIndex({
 
 function Stat({ label, value }: { label: string; value: string }) {
     return (
-        <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line px-4 py-3">
+        <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 px-4 py-3">
             <p className="text-[11.5px] text-kumo-subtle">{label}</p>
             <p className="mt-1 text-[20px] font-semibold text-kumo-strong tabular-nums">{value}</p>
         </div>

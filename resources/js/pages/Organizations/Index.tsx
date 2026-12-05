@@ -42,7 +42,7 @@ export default function OrganizationsIndex({
                 title="Organization"
                 description="Pindah antar Organization atau buat yang baru."
             >
-                <section className="mb-6 overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                <section className="mb-6 overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                     {organizations.map((entry) => {
                         const active = entry.id === active_id;
 
@@ -90,7 +90,7 @@ export default function OrganizationsIndex({
                     })}
                 </section>
 
-                <section className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                <section className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                     <h2 className="text-[13px] font-semibold text-kumo-default">Organization baru</h2>
                     <p className="mt-1 text-[12.5px] text-kumo-subtle">
                         Kamu otomatis jadi owner, dan Organization ini langsung dipakai setelah dibuat.

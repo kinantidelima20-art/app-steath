@@ -173,7 +173,7 @@ export default function ProjectShow({
                 </div>
 
                 {renaming && can_manage && (
-                    <section className="mb-4 rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                    <section className="mb-4 rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                         <h2 className="text-[13px] font-semibold text-kumo-default">Ganti nama Project</h2>
                         <Form
                             action={`/dashboard/projects/${project.id}`}
@@ -246,7 +246,7 @@ export default function ProjectShow({
                     </div>
 
                     {services.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line px-6 py-12 text-center">
+                        <div className="flex flex-col items-center justify-center rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 px-6 py-12 text-center">
                             <h3 className="text-[15px] font-medium">Belum ada Service</h3>
                             <p className="mt-1 max-w-md text-[12.5px] text-kumo-subtle">
                                 Service dibangun dari repository Git dan di-deploy sebagai container.
@@ -264,7 +264,7 @@ export default function ProjectShow({
                             )}
                         </div>
                     ) : (
-                        <div className="overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line">
+                        <div className="overflow-hidden rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0">
                             {services.map((service) => (
                                 <Link
                                     key={service.id}
@@ -303,7 +303,7 @@ export default function ProjectShow({
                     </div>
 
                     {database.database === null ? (
-                        <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                        <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                             <h3 className="text-[14px] font-medium">Belum ada Database</h3>
                             <p className="mt-1 max-w-lg text-[12.5px] text-kumo-subtle">
                                 Database platform berjalan di network Project yang sama dan diakses Service lewat alias{' '}
@@ -360,7 +360,7 @@ export default function ProjectShow({
                             )}
                         </div>
                     ) : (
-                        <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                        <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div className="flex items-center gap-3">
                                     <span
@@ -457,7 +457,7 @@ export default function ProjectShow({
                         <span className="text-[12px] text-kumo-subtle">{storage.buckets.length} Bucket</span>
                     </div>
 
-                    <div className="rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line p-5">
+                    <div className="rounded-lg bg-kumo-base shadow-[var(--shadow-card)] ring-0 p-5">
                         <p className="text-[12.5px] text-kumo-subtle">
                             Endpoint S3: <span className="font-mono text-kumo-default">{storage.endpoint}</span>
                         </p>
