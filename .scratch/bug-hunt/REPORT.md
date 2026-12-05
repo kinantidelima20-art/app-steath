@@ -126,6 +126,10 @@ tombol Batal/Simpan di dalam form. Dipakai di 10 lokasi: pembuatan Project,
 Service, Environment Variable, pemulihan Backup, hapus Project/Service/Database/
 Bucket, hapus Organization, dan seluruh `ConfirmModal` yang memakai `action`.
 
+Bug masuk lewat commit `ea6d72d` (2026-12-05 00:58, refactor Kumo). Project
+terakhir yang berhasil dibuat lewat UI adalah 2026-12-03 23:33, sebelum refactor
+itu — konsisten dengan laporan "tidak bisa buat Project baru".
+
 File: `resources/js/components/ui.tsx`, `resources/js/pages/Projects/Index.tsx`,
 `resources/js/pages/Projects/Show.tsx`, `resources/js/pages/Services/Show.tsx`,
 `resources/js/pages/Backups/Index.tsx`,
@@ -178,6 +182,7 @@ sesudahnya: `tests/backups.rs`, `tests/projects.rs`, `tests/databases.rs`,
 Perbaikan berjalan di produksi `https://console.nazxf.my.id`:
 
 - Commit kode: `789bc17` (`fix(platform): close the eight bugs from the December audit`).
+- Perbaikan UI F1: `b1a3893` (`fix(ui): submit modal forms inside the dialog portal`).
 - Binary di container `stealth-control-plane-1` identik dengan binary host
   (sha256 `78baecaeb41e422d…`).
 - Penanda kode live: `make_interval(hours =>` (D1), `ON CONFLICT DO NOTHING`
