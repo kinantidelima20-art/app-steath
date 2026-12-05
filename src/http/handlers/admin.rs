@@ -50,6 +50,45 @@ pub struct NodeSummary {
     pub capacity: serde_json::Value,
 }
 
+/// One retained host sample. The admin overview charts the last hour, and the
+/// browser narrows it to 5 or 15 minutes without another round trip.
+#[derive(Clone, Debug, serde::Serialize, laravel::db::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct HostPoint {
+    #[db(rename = "capturedAt")]
+    pub captured_at: Timestamp,
+    #[db(rename = "cpuPercent")]
+    pub cpu_percent: f64,
+    #[db(rename = "memoryUsedMb")]
+    pub memory_used_mb: i64,
+    #[db(rename = "memoryTotalMb")]
+    pub memory_total_mb: i64,
+    #[db(rename = "storageUsedMb")]
+    pub storage_used_mb: i64,
+    #[db(rename = "storageTotalMb")]
+    pub storage_total_mb: i64,
+}
+
+#[derive(Clone, Debug, serde::Serialize, laravel::db::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct RecentIncident {
+    pub id: String,
+    pub title: String,
+    pub severity: String,
+    pub status: String,
+    #[db(rename = "startedAt")]
+    pub started_at: Timestamp,
+}
+
+#[derive(Clone, Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Operations {
+    pub active_deployments: i64,
+    pub queued_jobs: i64,
+    pub running_jobs: i64,
+    pub failed_jobs: i64,
+}
+
 /// The platform-admin landing page: the numbers an operator checks first.
 pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
     let user = &*user;
@@ -89,6 +128,43 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
         .map(|row| (row.status, row.count))
         .collect::<std::collections::BTreeMap<_, _>>();
 
+    // Active deployments match the Next.js console: work still in flight, not
+    // every Service that happens to be running.
+    let active_deployments = db::query!(
+        r#"SELECT count(*)::bigint AS "count" FROM "deployment"
+           WHERE "status" IN ('queued', 'building', 'deploying')"#
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
+
+    let operations = Operations {
+        active_deployments,
+        queued_jobs: jobs.get("queued").copied().unwrap_or(0),
+        running_jobs: jobs.get("running").copied().unwrap_or(0),
+        failed_jobs: jobs.get("failed").copied().unwrap_or(0),
+    };
+
+    // The host metrics collector retains one hour, so the overview ships the
+    // whole window once and the browser narrows it to 5 or 15 minutes.
+    let host_history = db::query!(
+        r#"SELECT "capturedAt", "cpuPercent"::float8 AS "cpuPercent",
+                  "memoryUsedMb", "memoryTotalMb", "storageUsedMb", "storageTotalMb"
+           FROM "node_host_metric"
+           WHERE "nodeId" = (SELECT "id" FROM "node" ORDER BY "createdAt" LIMIT 1)
+             AND "capturedAt" >= now() - interval '1 hour'
+           ORDER BY "capturedAt" ASC"#
+    )
+    .select_as::<HostPoint>()
+    .await?;
+
+    let recent_incidents = db::query!(
+        r#"SELECT "id", "title", "severity", "status", "startedAt"
+           FROM "admin_incident" ORDER BY "startedAt" DESC LIMIT 5"#
+    )
+    .select_as::<RecentIncident>()
+    .await?;
+
     let nodes = db::query!(
         r#"SELECT "id", "name", "status", "lastSeenAt", "capacity"
            FROM "node" ORDER BY "name""#
@@ -103,6 +179,9 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
             counts,
             recent_deployments => recent,
             jobs,
+            operations,
+            host_history,
+            recent_incidents,
             nodes,
         },
     ))

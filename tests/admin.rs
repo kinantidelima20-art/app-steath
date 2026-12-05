@@ -297,3 +297,52 @@ async fn suspends_every_service_when_the_organization_is_suspended(app: Applicat
 
     Ok(())
 }
+
+#[laravel::test]
+async fn the_admin_overview_ships_host_history_and_recent_incidents(app: Application) -> laravel::Result<()> {
+    let admin = user("admin@example.com", true).await?;
+
+    #[derive(laravel::db::FromRow)]
+    struct Inserted {
+        id: String,
+    }
+
+    let node = laravel::db::query!(
+        r#"INSERT INTO "node" ("id", "name", "baseUrl", "tokenHash", "status", "createdAt")
+           VALUES (gen_random_uuid()::text, 'node-test', 'http://127.0.0.1:1', 'token', 'healthy', now())
+           RETURNING "id""#
+    )
+    .insert_returning_as::<Inserted>()
+    .await?
+    .expect("the node is stored");
+
+    let node_id = &node.id;
+    laravel::db::query!(
+        r#"INSERT INTO "node_host_metric"
+             ("nodeId", "cpuPercent", "memoryUsedMb", "memoryTotalMb", "storageUsedMb", "storageTotalMb", "capturedAt")
+           VALUES ({node_id}, 12.5, 1024, 2048, 4096, 8192, now())"#
+    )
+    .statement()
+    .await?;
+
+    laravel::db::query!(
+        r#"INSERT INTO "admin_incident" ("id", "title", "severity", "status", "startedAt")
+           VALUES (gen_random_uuid()::text, 'Uji insiden', 'warning', 'investigating', now())"#
+    )
+    .statement()
+    .await?;
+
+    app.get("/admin")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .component("Admin/Dashboard")
+        .has_count("host_history", 1)
+        .equals("host_history.0.cpuPercent", 12.5)
+        .equals("host_history.0.memoryUsedMb", 1024)
+        .has_count("recent_incidents", 1)
+        .equals("recent_incidents.0.title", "Uji insiden")
+        .equals("operations.activeDeployments", 0);
+
+    Ok(())
+}
