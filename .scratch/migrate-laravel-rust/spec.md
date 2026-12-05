@@ -1,7 +1,7 @@
 # Migrasi Stealth ke Laravel for Rust
 
-Status: Fase 0 selesai, Fase 1 berjalan — auth Laravel murni (bcrypt)
-Tanggal: 2026-12-03
+Status: Fase 0–6 selesai; Fase 7 cutover dan pembersihan selesai di produksi (2026-12-05) — auth Laravel murni (bcrypt). Rollback staging belum diuji.
+Tanggal: 2026-12-03 (diperbarui 2026-12-05)
 Target: https://github.com/laravel/rust (Laravel for Rust, beta 0.x)
 
 ## 0. Keputusan yang sudah diambil

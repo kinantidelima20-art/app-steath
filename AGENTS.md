@@ -16,9 +16,11 @@ Produksi berjalan sebagai stack Laravel for Rust (crate Control Plane di akar re
 
 ```bash
 # 1. Build aset Vite dan binary release di host.
+# `--bin control-plane` wajib: build semua target menggandakan binary untuk
+# setiap test/bin (~4 GB) dan pernah memenuhi disk VPS.
 npm ci
 npm run build
-cargo build --release
+cargo build --release --bin control-plane
 cp "$(ls -t /home/ubuntu/.cargo/build/laravel-rust/release/build/control-plane/*/out/control_plane | head -1)" control-plane
 
 # 2. Image kecil: hanya binary + aset + view + storage.

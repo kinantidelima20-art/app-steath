@@ -1,6 +1,6 @@
 # Spec: Email transaksional (Resend + Mailjet)
 
-Status: `ready-for-agent` — implementasi selesai, menunggu deploy & verifikasi.
+Status: implementasi selesai dan ter-deploy; **belum dikonfigurasi** (2026-12-05) — kedua baris `email_provider` (`resend`, `mailjet`) masih `enabled = false` dan belum punya API key, jadi `email_outbox` belum pernah mengirim. `RESEND_API_KEY` di `.env` tidak dibaca kode; provider diaktifkan lewat halaman admin.
 Keputusan: [ADR-0014](../../docs/adr/0014-dual-email-providers.md).
 
 ## Tujuan

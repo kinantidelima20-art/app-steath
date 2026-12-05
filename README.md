@@ -71,7 +71,7 @@ cargo test
 Produksi berjalan sebagai stack Compose di satu VPS. Binary Control Plane dibangun di host (glibc sama dengan `ubuntu:24.04`), lalu image hanya memaketkan binary, aset, view, dan storage. Langkah lengkap ada di [`docs/deployment/vps.md`](docs/deployment/vps.md); ringkasnya:
 
 ```bash
-npm ci && npm run build && cargo build --release
+npm ci && npm run build && cargo build --release --bin control-plane
 cp "$(ls -t /home/ubuntu/.cargo/build/laravel-rust/release/build/control-plane/*/out/control_plane | head -1)" control-plane
 docker build -f Dockerfile.control-plane -t stealth-control-plane:local .
 docker compose -f docker-compose.production.yml up -d --build

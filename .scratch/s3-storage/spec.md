@@ -1,6 +1,6 @@
 # Spec: S3 self-hosted (Object Storage ala Supabase)
 
-Status: `ready-for-agent` — Fase 1 (MVP) sedang diimplementasikan.
+Status: Fase 1 (MVP) selesai dan ter-deploy (2026-12-05) — rute `/dashboard/projects/{id}/storage`, `src/platform/storage.rs`, dan MinIO berjalan; 1 bucket aktif di produksi.
 Keputusan: [ADR-0013](../../docs/adr/0013-shared-s3-object-storage.md).
 
 ## Tujuan

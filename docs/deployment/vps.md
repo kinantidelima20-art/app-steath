@@ -99,7 +99,9 @@ hanya memaketkan binary, aset, view, dan storage.
 cd control-plane
 npm ci
 npm run build
-cargo build --release
+# `--bin control-plane` saja: build semua target menggandakan binary untuk
+# setiap test/bin (~4 GB) dan pernah memenuhi disk VPS.
+cargo build --release --bin control-plane
 cp "$(ls -t /home/ubuntu/.cargo/build/laravel-rust/release/build/control-plane/*/out/control_plane | head -1)" control-plane
 cd ..
 
