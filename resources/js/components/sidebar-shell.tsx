@@ -158,11 +158,17 @@ function NavToggle() {
 /**
  * Every page renders its own shell, so the collapse state has to outlive the
  * page swap; without this the rail would spring back open after each click.
+ *
+ * Below `md` the same prop drives the overlay sheet instead of the rail, and a
+ * sheet that starts open hides the page behind its backdrop — so it starts
+ * closed there, and only desktop toggles are remembered.
  */
 function useSidebarPreference(): [boolean, (open: boolean) => void] {
+    const isSheet = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+
     const [open, setOpen] = useState(() => {
-        if (typeof window === 'undefined') {
-            return true;
+        if (typeof window === 'undefined' || isSheet()) {
+            return false;
         }
 
         return window.localStorage.getItem('sidebar:collapsed') !== '1';
@@ -170,6 +176,11 @@ function useSidebarPreference(): [boolean, (open: boolean) => void] {
 
     const update = useCallback((next: boolean) => {
         setOpen(next);
+
+        if (isSheet()) {
+            return;
+        }
+
         window.localStorage.setItem('sidebar:collapsed', next ? '0' : '1');
     }, []);
 
